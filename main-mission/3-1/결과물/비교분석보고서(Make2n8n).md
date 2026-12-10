@@ -23,7 +23,7 @@
 
 ### 1.2 도구별 구성화면
 * ** Make **
-![Make 화면 구성](/main-mission/3-1/결과물/화면구성(Make).png)
+![화면 구성](flowshot(Make).png)
 
 * ** n8n **
 ![화면 구성](화면구성(n8n).png)
