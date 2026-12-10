@@ -26,22 +26,22 @@
 ![화면 구성](flowshot(Make).png)
 
 * ** n8n **
-![화면 구성](화면구성(n8n).png)
+![화면 구성](flowshot(n8n).png)
 
 ### 1.3 각 도구의 실행 결과 화면 캡처
 #### 1.3.1 Google Docs
 * ** Make **
-![실행결과](실행결과-문서(Make).png)
+![실행결과](result-doc(Make).png)
 
 * ** n8n **
-![실행결과](실행결과-문서(n8n).png)
+![실행결과](result-doc(n8n).png)
 
 #### 1.3.1 Slack
 * ** Make **
-![실행결과](실행결과-메시지(Make).png)
+![실행결과](result-msg(Make).png)
 
 * ** n8n **
-![실행결과](실행결과-메시지(n8n).png)
+![실행결과](result-msg(n8n).png)
 
 ##
 ## 2. 전반적 장단점 비교
