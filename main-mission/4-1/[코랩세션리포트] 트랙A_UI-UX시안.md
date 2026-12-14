@@ -39,7 +39,7 @@ AI에게 작업을 지시하면 AI는 요청한 내용을 바탕으로 결과물
 | 항목 | 내용 |
 |---|---|
 | 한 줄 소개 | 영화 로케이션기반 여행지 추천 서비스 프로토타입 |
-| 조원이 접속할 수 있는 프로토타입 주소 | (https://www.figma.com/design/TbeHCos9Jb9CF7Fdsp6mDQ/%EC%A0%9C%EB%AA%A9-%EC%97%86%EC%9D%8C?node-id=24-2&t=zaeTUeWkUqhy2PRS-1) |
+| 조원이 접속할 수 있는 프로토타입 주소 |(https://www.figma.com/proto/TbeHCos9Jb9CF7Fdsp6mDQ/%EC%A0%9C%EB%AA%A9-%EC%97%86%EC%9D%8C?node-id=24-3&p=f&t=d6Il8yCLMcGAKIu9-1&scaling=min-zoom&content-scaling=fixed&page-id=24%3A2&starting-point-node-id=24%3A3) |
 | 작업 로그(작업로그.md)에 적은 프롬프트 수정 단계 (초안 → 수정 → 최종) | |
 | 작업 로그를 작성하며 편했던 것 | |
 
