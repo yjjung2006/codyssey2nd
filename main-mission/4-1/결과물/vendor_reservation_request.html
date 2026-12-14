@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>업체 예약 요청서 및 메시지 편집</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --blue: #2147ad;
+    --blue-dark: #183b98;
+    --line: #d9d8d2;
+    --muted: #626873;
+    --ink: #17191e;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 42px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    background: #f7f6f1;
+    font-family: Arial, "Noto Sans KR", "Malgun Gothic", sans-serif;
+  }
+  button, input { font: inherit; }
+  .modal {
+    width: min(100%, 936px);
+    overflow: hidden;
+    background: rgba(255,255,255,.96);
+    border: 1px solid #deddd7;
+    border-radius: 20px;
+    box-shadow: 0 14px 34px rgba(40, 38, 28, .13);
+  }
+  .header {
+    min-height: 132px;
+    padding: 30px 32px 26px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    border-bottom: 1px solid #dedede;
+  }
+  .heading { display: flex; gap: 13px; align-items: flex-start; }
+  .mail-icon { color: var(--blue); flex: 0 0 auto; margin-top: 3px; }
+  h1 { margin: 0 0 7px; font-size: 27px; line-height: 1.25; letter-spacing: -.8px; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 18px; }
+  .header-actions { display: flex; align-items: center; gap: 22px; }
+  .languages {
+    display: flex; align-items: center; padding: 2px;
+    border: 1px solid #c9cbd1; border-radius: 30px; white-space: nowrap;
+  }
+  .languages button {
+    border: 0; background: transparent; color: #4f5560;
+    border-radius: 24px; padding: 7px 13px; cursor: pointer;
+  }
+  .languages button.active { background: #1d232c; color: white; }
+  .close {
+    border: 0; background: transparent; color: #555b64;
+    font-size: 28px; line-height: 1; cursor: pointer; padding: 0 1px;
+  }
+  .content { padding: 30px 32px 26px; }
+  .field { margin-bottom: 25px; }
+  .field-label { display: block; font-size: 18px; font-weight: 700; margin-bottom: 11px; }
+  .recipients { display: flex; flex-wrap: wrap; gap: 10px; }
+  .recipient {
+    padding: 7px 12px; color: #183c88; background: #eef5ff;
+    border: 1px solid #b5d0ef; border-radius: 9px; font-size: 17px;
+  }
+  .subject {
+    width: 100%; height: 51px; padding: 0 16px; border-radius: 10px;
+    border: 1px solid #c9c7c0; background: white; font-size: 18px;
+    outline-color: #9db9ec;
+  }
+  .editor {
+    border: 1px solid #c9c7c0; border-radius: 12px; overflow: hidden;
+    background: white; margin-top: 0;
+  }
+  .toolbar {
+    min-height: 54px; padding: 8px 13px; display: flex; align-items: center;
+    flex-wrap: wrap; gap: 7px; border-bottom: 1px solid #d6d4ce;
+    background: #faf9f6;
+  }
+  .tool {
+    border: 1px solid #d1cec5; background: #fffefa; border-radius: 9px;
+    padding: 6px 11px; color: #272a2f; cursor: pointer; font-size: 16px;
+  }
+  .tool.simple { border: 0; background: transparent; font-weight: 700; font-size: 20px; }
+  .tool em { font-family: Georgia, serif; }
+  .separator { height: 27px; width: 1px; background: #d4d1c9; margin: 0 2px; }
+  .message {
+    min-height: 330px; padding: 17px 16px; font-size: 17px;
+    line-height: 1.55; white-space: pre-wrap; outline: none;
+  }
+  .attachment {
+    margin-top: 16px; min-height: 60px; padding: 11px 15px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    border: 1px solid #d2d5dc; border-radius: 11px; background: #fbfbfc;
+    font-size: 17px;
+  }
+  .paperclip { color: #687180; font-size: 23px; }
+  .file-size { color: #687180; }
+  .status {
+    padding: 6px 11px; border-radius: 20px; background: #d9f5e5;
+    color: #147344; font-size: 14px; white-space: nowrap;
+  }
+  .preview { margin-left: auto; color: #173b91; border: 0; background: transparent; cursor: pointer; }
+  .options {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 24px;
+    margin-top: 22px; font-size: 17px;
+  }
+  .options label { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+  .options input { width: 19px; height: 19px; accent-color: var(--blue); }
+  .footer {
+    padding: 24px 32px; display: flex; justify-content: flex-end; gap: 14px;
+    border-top: 1px solid #dedede;
+  }
+  .btn {
+    min-height: 50px; padding: 0 18px; border-radius: 10px;
+    font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  .btn-secondary { color: #414751; border: 1px solid #bfc3ca; background: white; }
+  .btn-primary { color: white; border: 1px solid var(--blue); background: var(--blue); }
+  .btn-primary:hover { background: var(--blue-dark); }
+  @media (max-width: 700px) {
+    body { padding: 14px 9px; align-items: flex-start; }
+    .modal { border-radius: 14px; }
+    .header { padding: 22px 18px; flex-direction: column; }
+    .header-actions { width: 100%; justify-content: space-between; }
+    h1 { font-size: 21px; }
+    .subtitle { font-size: 15px; }
+    .content { padding: 22px 18px; }
+    .field-label { font-size: 16px; }
+    .recipient, .subject, .message, .attachment, .options { font-size: 15px; }
+    .message { min-height: 300px; }
+    .footer { padding: 18px; flex-direction: column-reverse; }
+    .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main class="modal">
+  <header class="header">
+    <div class="heading">
+      <svg class="mail-icon" width="29" height="25" viewBox="0 0 29 25" fill="none" aria-hidden="true">
+        <rect x="1.5" y="2" width="26" height="21" rx="2.5" stroke="currentColor" stroke-width="2"/>
+        <path d="M2.5 4L14.5 13L26.5 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1>업체 예약 요청서 및 메시지 편집</h1>
+        <p class="subtitle">다국어 자동 변환 및 일정표 문서 첨부 발송</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <nav class="languages" aria-label="언어 선택">
+        <button class="active" type="button">한국어</button>
+        <button type="button">日本語</button>
+        <button type="button">English</button>
+      </nav>
+      <button class="close" type="button" aria-label="닫기">×</button>
+    </div>
+  </header>
+
+  <section class="content">
+    <div class="field">
+      <label class="field-label">수신 업체 (3곳 선택됨)</label>
+      <div class="recipients">
+        <span class="recipient">✓ 오코치 산장 다실</span>
+        <span class="recipient">✓ 교토 마차야 료칸</span>
+        <span class="recipient">✓ 현지 픽업 리무진</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="subject">이메일/메시지 제목</label>
+      <input class="subject" id="subject" value="CineTrip Studio - 영화 로케이션 투어 예약 및 방문 요청 건 (10월 12일, 2명)">
+    </div>
+
+    <div class="editor">
+      <div class="toolbar" aria-label="메시지 편집 도구">
+        <button class="tool simple" type="button" title="굵게">B</button>
+        <button class="tool simple" type="button" title="기울임"><em>I</em></button>
+        <span class="separator"></span>
+        <button class="tool simple" type="button" title="글머리 기호">☷</button>
+        <button class="tool simple" type="button" title="번호 목록">☷</button>
+        <span class="separator"></span>
+        <button class="tool" type="button">＋ 일정 날짜</button>
+        <button class="tool" type="button">＋ 인원</button>
+        <button class="tool" type="button">＋ 예약자명</button>
+      </div>
+      <div class="message" contenteditable="true" spellcheck="false">안녕하세요, CineTrip Studio 예약 및 컨시어지 팀입니다.
+귀사의 영화 로케이션 촬영지 연계 프로그램을 아래 일정으로 예약 요청드립니다.
+
+[요청 내역]
+- 예약자: 홍길동 외 1명 (성인 총 2명)
+- 일시: 2026년 10월 12일(월) 11:00 (체험 시간: 약 90분)
+- 요청 내용: 프라이빗 다도 체험 및 영화 &lt;게이샤의 추억&gt; 촬영 정원 도슨트 투어
+- 특이 사항: 영화 촬영 스팟 관람 및 사진 촬영 동선 포함 희망
+
+첨부된 영화 로케이션 여행 일정표(CineTrip_Kyoto_Itinerary.pdf)를 참고하시어, 예약 확정 가능 여부 회신 부탁드립니다. 감사합니다.</div>
+    </div>
+
+    <div class="attachment">
+      <span class="paperclip">♧</span>
+      <span>CineTrip_Kyoto_Itinerary_3N4D.pdf <span class="file-size">(2.4 MB)</span></span>
+      <span class="status">✓ 일정표 자동 생성됨</span>
+      <button class="preview" type="button">PDF 미리보기</button>
+    </div>
+
+    <div class="options">
+      <label><input type="checkbox" checked> 이메일(Email) 발송</label>
+      <label><input type="checkbox" checked> SMS / LINE 메시지 동시 발송</label>
+      <label><input type="checkbox" checked> 일정표 PDF 첨부</label>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <button class="btn btn-secondary" type="button">초기 템플릿으로 되돌리기</button>
+    <button class="btn btn-primary" type="button">저장 후 일괄 발송하기&nbsp; →</button>
+  </footer>
+</main>
+</body>
+</html>
