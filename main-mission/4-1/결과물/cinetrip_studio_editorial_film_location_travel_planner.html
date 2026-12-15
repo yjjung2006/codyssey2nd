@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineTrip Studio — Editorial Film Location Travel Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', '"Noto Sans JP"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+          },
+          colors: {
+            paper: '#FAF8F5',
+            sand: '#F3F0EA',
+            sandBorder: '#E5E0D5',
+            charcoal: '#18181B',
+            royal: '#1D4ED8',
+            royalHover: '#1E40AF',
+          },
+          boxShadow: {
+            editorial: '0 4px 24px -4px rgba(24, 24, 27, 0.06), 0 1px 3px 0 rgba(24, 24, 27, 0.04)',
+            modal: '0 24px 60px -12px rgba(24, 24, 27, 0.22)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #18181B;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3F0EA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4CFC5;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A8A29E;
+    }
+
+    /* Custom Range Slider for 360° AR Scene Overlay */
+    input[type="range"].ar-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.25);
+      height: 4px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].ar-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].ar-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Smooth transitions */
+    .view-panel {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Map grid subtle styling */
+    .map-canvas-bg {
+      background-color: #ECE9E2;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.45) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ==================== GLOBAL TOP NAVIGATION BAR ==================== -->
+  <header id="globalHeader" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E6E2DA] transition-colors duration-300">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      
+      <!-- Left: Brand Logo + Editorial Prototype Badge -->
+      <div class="flex items-center gap-3 shrink-0">
+        <button onclick="navigateToStep(1)" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <!-- Custom Clapperboard + Pin Logo SVG -->
+          <div id="brandIconBox" class="w-8 h-8 rounded-lg bg-[#18181B] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8H4Z"/>
+              <path d="m4 11-.88-2.87a2 2 0 0 1 1.33-2.5l11.48-3.5a2 2 0 0 1 2.5 1.32l.87 2.87L4 11.01Z"/>
+              <path d="m6.6 4.99 3.38 4.2"/>
+              <path d="m11.86 3.38 3.38 4.2"/>
+            </svg>
+          </div>
+          <div>
+            <span id="brandTitle" class="font-bold text-[17px] tracking-tight text-[#18181B]">CineTrip Studio</span>
+            <span id="subBreadcrumb" class="hidden text-xs text-slate-400 block leading-none mt-0.5">02. 일정 · 동선 · 가상체험 &gt; 가상체험 뷰어</span>
+          </div>
+        </button>
+        <span id="editorialBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F3F0EA] text-[#6B665E] border border-[#E5E0D5]">
+          Editorial Prototype
+        </span>
+      </div>
+
+      <!-- Center: 3-Step Interactive Stepper (Default) OR Sub-View Switcher (in 360° / Map focus) -->
+      <nav id="mainStepperNav" aria-label="Progress" class="hidden md:flex items-center bg-[#F3F0EA] p-1 rounded-full border border-[#E5E0D5]">
+        <button onclick="navigateToStep(1)" id="stepPill1" class="step-pill px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-[#18181B] text-white shadow-sm">
+          01. 조건 입력
+        </button>
+        <span class="text-stone-400 text-xs px-1">›</span>
+        <button onclick="navigateToStep(2, 'timeline')" id="stepPill2" class="step-pill px-4 py-1.5 rounded-full text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">
+          02. 일정 · 동선 · 가상체험
+        </button>
+        <span class="text-stone-400 text-xs px-1">›</span>
+        <button onclick="navigateToStep(3)" id="stepPill3" class="step-pill px-4 py-1.5 rounded-full text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">
+          03. 통합 예약 · 메시지 발송
+        </button>
+      </nav>
+
+      <!-- Alternate Center Switcher when in Dark 360 Viewer -->
+      <nav id="viewerTopSwitcher" class="hidden items-center bg-slate-800/90 p-1 rounded-full border border-slate-700">
+        <button onclick="switchStep2SubView('timeline')" class="px-4 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white transition">
+          일정 타임라인
+        </button>
+        <span class="text-slate-600 text-xs">|</span>
+        <button onclick="switchStep2SubView('map')" class="px-4 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white transition">
+          동선 지도/경로
+        </button>
+        <span class="text-slate-600 text-xs">|</span>
+        <button onclick="switchStep2SubView('viewer')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#0EA5E9] text-white shadow">
+          가상체험 뷰어
+        </button>
+      </nav>
+
+      <!-- Right: Trip Summary Pill & Profile -->
+      <div id="headerRightDefault" class="flex items-center gap-2.5 shrink-0">
+        <button onclick="navigateToStep(2, 'timeline')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#F3F0EA] hover:bg-[#EAE5DC] text-[#18181B] border border-[#E5E0D5] transition">
+          <svg class="w-3.5 h-3.5 text-stone-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span id="headerTripBadge">3박 4일 · 교토 로케이션</span>
+        </button>
+        <button onclick="showToast('게스트 프로필: 홍길동 (CineTrip Pro 멤버십)')" class="w-8 h-8 rounded-full bg-[#F3F0EA] border border-[#E5E0D5] flex items-center justify-center text-stone-700 hover:bg-stone-200 transition" title="사용자 프로필">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Right Return Button when in Dark 360 Viewer -->
+      <div id="headerRightViewer" class="hidden items-center">
+        <button onclick="switchStep2SubView('timeline')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          ← 타임라인 목록으로 복귀
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Stepper Bar -->
+    <div id="mobileStepperBar" class="flex md:hidden border-t border-[#E6E2DA] bg-[#FAF8F5] px-3 py-1.5 justify-around text-[11px]">
+      <button onclick="navigateToStep(1)" id="mobStep1" class="font-bold text-[#18181B] py-1">01. 조건 입력</button>
+      <button onclick="navigateToStep(2, 'timeline')" id="mobStep2" class="text-stone-500 py-1">02. 일정 · 동선</button>
+      <button onclick="navigateToStep(3)" id="mobStep3" class="text-stone-500 py-1">03. 통합 예약</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN APPLICATION CONTAINER ==================== -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- STEP 01: 조건 입력 (Scene 01 · Curated Moods & Visual Prompt)          -->
+    <!-- ===================================================================== -->
+    <section id="step1Section" class="view-panel max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <!-- Editorial Heading -->
+      <div class="text-center max-w-2xl mx-auto mb-9">
+        <p class="font-serif italic text-[#A16207] text-base sm:text-lg tracking-wide mb-1.5">
+          Scene 01 · Curated Moods &amp; Visual Prompt
+        </p>
+        <h1 class="text-2xl sm:text-[34px] font-bold tracking-tight text-[#18181B] leading-tight mb-3">
+          어떤 영화 속 장면으로 떠나고 싶으신가요?
+        </h1>
+        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+          원하는 분위기 문장을 입력하거나 영화 스틸컷 이미지를 업로드하면,<br class="hidden sm:inline" />
+          촬영 로케이션 매칭부터 동선·가상체험·원스톱 예약까지 한 번에 설계합니다.
+        </p>
+      </div>
+
+      <!-- Curated Mood Presets -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold tracking-tight text-[#18181B]">Curated Mood Presets</span>
+          <span class="text-[11px] text-stone-500">클릭 시 추천 프롬프트와 매칭 스틸컷이 자동 구성됩니다</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5" id="moodPresetGrid">
+          <!-- Preset 1 -->
+          <button type="button" onclick="selectMoodPreset(0)" id="moodCard0" class="mood-card text-left bg-white p-4 rounded-xl border-2 border-[#18181B] shadow-editorial transition-all">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-bold text-sm text-[#18181B]">비 오는 교토 골목의 서정</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F3F0EA] text-stone-700 border border-[#E5E0D5]">Mood 01</span>
+            </div>
+            <p class="text-xs text-stone-500">게이샤의 추억 · 내일의 기억 로케이션 중심</p>
+          </button>
+
+          <!-- Preset 2 -->
+          <button type="button" onclick="selectMoodPreset(1)" id="moodCard1" class="mood-card text-left bg-white p-4 rounded-xl border border-[#E5E0D5] hover:border-stone-400 transition-all">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-bold text-sm text-[#18181B]">자정의 센강과 빈티지 서점</span>
+            </div>
+            <p class="text-xs text-stone-500">미드나잇 인 파리 · 비포 선셋 감성</p>
+          </button>
+
+          <!-- Preset 3 -->
+          <button type="button" onclick="selectMoodPreset(2)" id="moodCard2" class="mood-card text-left bg-white p-4 rounded-xl border border-[#E5E0D5] hover:border-stone-400 transition-all">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-bold text-sm text-[#18181B]">해안 열차와 여름의 햇살</span>
+            </div>
+            <p class="text-xs text-stone-500">바닷마을 다이어리 · 슬램덩크 감성</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Configuration Card -->
+      <div class="bg-white rounded-2xl border border-[#E5E0D5] shadow-editorial p-5 sm:p-7">
+        <!-- Top Row: Duration Pills & Reset -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-5 border-b border-[#F3F0EA]">
+          <div class="flex flex-wrap items-center gap-1.5 bg-[#F3F0EA] p-1 rounded-xl border border-[#E5E0D5]" id="durationPills">
+            <button type="button" onclick="selectDuration(this, '3박 4일')" class="dur-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] text-white shadow-sm transition">3박 4일</button>
+            <button type="button" onclick="selectDuration(this, '1주일')" class="dur-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">1주일</button>
+            <button type="button" onclick="selectDuration(this, '2주일')" class="dur-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">2주일</button>
+            <button type="button" onclick="selectDuration(this, '직접 설정')" class="dur-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">직접 설정</button>
+          </div>
+          <button type="button" onclick="resetStep1Form()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 bg-white border border-[#E5E0D5] hover:bg-[#FAF8F5] transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            조건 초기화
+          </button>
+        </div>
+
+        <!-- 1. Story & Mood Prompt Input -->
+        <div class="mb-6">
+          <label for="storyPromptInput" class="block text-xs font-bold text-[#18181B] mb-2">
+            1. 스토리 &amp; 분위기 프롬프트 입력
+          </label>
+          <textarea id="storyPromptInput" rows="3" class="w-full rounded-xl border border-[#DFDBD2] bg-[#FAF8F5]/60 focus:bg-white focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 p-3.5 text-sm text-[#18181B] leading-relaxed outline-none transition resize-none">비 오는 날 교토 골목 감성의 조용한 영화 촬영지 위주로 조용히 걷고 싶어요. 프라이빗 다도 체험과 전통 료칸 숙박도 포함해 주세요.</textarea>
+
+          <!-- Filter Tags -->
+          <div class="flex flex-wrap items-center gap-2 mt-2.5" id="promptTagsContainer">
+            <button type="button" onclick="toggleFilterTag(this)" data-active="true" class="tag-chip px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-[#1D4ED8] border border-blue-200 transition">
+              #영화촬영지 ✓
+            </button>
+            <button type="button" onclick="toggleFilterTag(this)" data-active="true" class="tag-chip px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-[#1D4ED8] border border-blue-200 transition">
+              #감성숙소 ✓
+            </button>
+            <button type="button" onclick="toggleFilterTag(this)" data-active="false" class="tag-chip px-3 py-1 rounded-full text-xs font-medium bg-[#FAF8F5] text-stone-600 border border-[#E5E0D5] hover:border-stone-400 transition">
+              #도보위주
+            </button>
+            <button type="button" onclick="toggleFilterTag(this)" data-active="false" class="tag-chip px-3 py-1 rounded-full text-xs font-medium bg-[#FAF8F5] text-stone-600 border border-[#E5E0D5] hover:border-stone-400 transition">
+              #예약필수
+            </button>
+            <button type="button" onclick="toggleFilterTag(this)" data-active="false" class="tag-chip px-3 py-1 rounded-full text-xs font-medium bg-[#FAF8F5] text-stone-600 border border-[#E5E0D5] hover:border-stone-400 transition">
+              #야간촬영스팟
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Film Still / Location Image Matching -->
+        <div class="mb-6">
+          <label class="block text-xs font-bold text-[#18181B] mb-2">
+            2. 영화 스틸컷 · 장소 이미지 매칭
+          </label>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Left Dropzone -->
+            <div onclick="openModal('stillMatchModal')" class="cursor-pointer rounded-xl border-2 border-dashed border-[#D6D1C7] hover:border-[#1D4ED8] bg-[#FAF8F5]/70 hover:bg-blue-50/30 p-5 flex flex-col items-center justify-center text-center transition group min-h-[116px]">
+              <p class="text-xs text-stone-500 mb-2.5 group-hover:text-stone-700">스틸컷 또는 여행 레퍼런스 이미지 드래그</p>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-[#DFDBD2] shadow-xs text-xs font-semibold text-[#18181B] group-hover:border-[#1D4ED8] group-hover:text-[#1D4ED8] transition">
+                + 이미지 업로드
+              </span>
+            </div>
+
+            <!-- Right Matched Result Card -->
+            <div onclick="openModal('stillMatchModal')" class="cursor-pointer rounded-xl border border-[#E5E0D5] hover:border-stone-400 bg-[#FAF8F5] p-3.5 flex items-center gap-3.5 transition">
+              <img
+                id="step1MatchedThumb"
+                src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=320&q=80"
+                onerror="this.src='https://placehold.co/160x120/2d4a3e/ffffff?text=Kyoto+Bamboo'"
+                alt="kyoto_bamboo_rain_still.jpg"
+                class="w-20 h-20 rounded-lg object-cover shrink-0 border border-stone-200"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2 mb-0.5">
+                  <p id="step1MatchedFilename" class="text-xs font-bold text-[#18181B] truncate">kyoto_bamboo_rain_still.jpg</p>
+                  <span id="step1MatchedScore" class="text-[11px] font-bold text-emerald-700 shrink-0">Match 94%</span>
+                </div>
+                <p id="step1MatchedLocation" class="text-xs text-stone-600 leading-snug line-clamp-2 mb-1.5">
+                  아라시야마 대나무 숲길 (사거리 북측) - 영화 &lt;게이샤의 추억&gt; 촬영 로케이션
+                </p>
+                <p class="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
+                  <span>✓</span> 추천 일정에 자동 반영됨
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Parameter Pills -->
+        <div class="flex flex-wrap items-center gap-2 pb-6 mb-5 border-b border-[#F3F0EA]">
+          <button type="button" onclick="cycleParameter(this, ['동행 인원: 성인 2명 (커플/친구)', '동행 인원: 성인 1명 (혼행 시네마)', '동행 인원: 가족 4명 (프라이빗 밴)'])" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#FAF8F5] hover:bg-[#F3F0EA] text-stone-700 border border-[#E5E0D5] transition">
+            <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>동행 인원: 성인 2명 (커플/친구)</span>
+          </button>
+          <button type="button" onclick="cycleParameter(this, ['선호 이동수단: 도보 + 대중교통 우선', '선호 이동수단: 프라이빗 택시/전용차량', '선호 이동수단: 전철 패스 중심'])" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#FAF8F5] hover:bg-[#F3F0EA] text-stone-700 border border-[#E5E0D5] transition">
+            <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>
+            <span>선호 이동수단: 도보 + 대중교통 우선</span>
+          </button>
+          <button type="button" onclick="cycleParameter(this, ['예약 연동 범위: 항공 · 숙소 · 필수체험 포함', '예약 연동 범위: 숙소 · 필수체험만 포함', '예약 연동 범위: 현지 체험 단품 예약'])" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#FAF8F5] hover:bg-[#F3F0EA] text-stone-700 border border-[#E5E0D5] transition">
+            <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>예약 연동 범위: 항공 · 숙소 · 필수체험 포함</span>
+          </button>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-xs text-stone-500">
+            생성 버튼을 누르면 Step 02. 일정 · 동선 · 가상체험 화면으로 전환됩니다.
+          </p>
+          <button type="button" onclick="navigateToStep(2, 'timeline')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            <span>AI 일정 · 동선 생성하기</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 02: 일정 · 동선 · 가상체험 (Scene 02 · Director's Route & 360°)   -->
+    <!-- ===================================================================== -->
+    <section id="step2Section" class="hidden flex-1 flex-col">
+
+      <!-- SUB-VIEW 2A: 일정 타임라인 (Timeline View) -->
+      <div id="step2TimelineView" class="view-panel max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+        <!-- Header & Segmented Switcher -->
+        <div class="text-center mb-6">
+          <p class="font-serif italic text-[#A16207] text-base sm:text-lg mb-1">
+            Scene 02 · Director's Route &amp; 360° Preview
+          </p>
+          <h2 class="text-2xl sm:text-[30px] font-bold tracking-tight text-[#18181B] mb-4">
+            교토 영화 로케이션 추천 일정 · 동선
+          </h2>
+
+          <!-- 3-Way Sub-View Switcher -->
+          <div class="inline-flex items-center bg-[#F3F0EA] p-1 rounded-xl border border-[#E5E0D5]">
+            <button type="button" onclick="switchStep2SubView('timeline')" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] text-white shadow-xs transition">
+              일정 타임라인
+            </button>
+            <button type="button" onclick="switchStep2SubView('map')" class="px-4 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">
+              동선 지도/경로
+            </button>
+            <button type="button" onclick="switchStep2SubView('viewer')" class="px-4 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">
+              가상체험 뷰어
+            </button>
+          </div>
+        </div>
+
+        <!-- Day Pills & Route Summary Badge -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex flex-wrap items-center gap-2" id="daySelectorPills">
+            <button type="button" onclick="selectItineraryDay(1)" id="dayBtn1" class="day-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-[#18181B] text-white shadow-xs transition">
+              Day 1 · 아라시야마 &amp; 기온
+            </button>
+            <button type="button" onclick="selectItineraryDay(2)" id="dayBtn2" class="day-pill px-4 py-1.5 rounded-full text-xs font-medium bg-white text-stone-700 border border-[#E5E0D5] hover:border-stone-400 transition">
+              Day 2 · 히가시야마
+            </button>
+            <button type="button" onclick="selectItineraryDay(3)" id="dayBtn3" class="day-pill px-4 py-1.5 rounded-full text-xs font-medium bg-white text-stone-700 border border-[#E5E0D5] hover:border-stone-400 transition">
+              Day 3 · 후시미 &amp; 우지
+            </button>
+            <button type="button" onclick="selectItineraryDay(4)" id="dayBtn4" class="day-pill px-4 py-1.5 rounded-full text-xs font-medium bg-white text-stone-700 border border-[#E5E0D5] hover:border-stone-400 transition">
+              Day 4 · 교토역 귀국
+            </button>
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F3F0EA] text-stone-700 border border-[#E5E0D5]">
+            <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 6.9 8 11.7z"/></svg>
+            <span id="daySummaryStats">총 이동 42분 · 4.8km</span>
+          </div>
+        </div>
+
+        <!-- Timeline Cards Container -->
+        <div id="timelineCardsContainer" class="space-y-4">
+          <!-- Spot Card 1 -->
+          <article class="bg-white rounded-2xl border border-[#E5E0D5] shadow-editorial overflow-hidden flex flex-col md:flex-row">
+            <!-- Left Photo -->
+            <div class="relative md:w-[310px] h-52 md:h-auto shrink-0 overflow-hidden bg-stone-900">
+              <img
+                id="spot1Img"
+                src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x400/274337/ffffff?text=Arashiyama+Bamboo+Grove'"
+                alt="아라시야마 대나무 숲길"
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
+              <span id="spot1Aspect" class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-xs text-white text-[11px] font-medium">
+                2.39:1 Anamorphic
+              </span>
+              <div class="absolute bottom-3 left-3 right-3 text-white">
+                <p id="spot1Match" class="text-xs font-bold">씬 매칭률 94%</p>
+                <p id="spot1MovieEn" class="text-[11px] text-white/80">Memoirs of a Geisha — Bamboo Grove</p>
+              </div>
+            </div>
+
+            <!-- Right Content -->
+            <div class="flex-1 p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <!-- Meta Tags -->
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                  <span id="spot1Time" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-[#1D4ED8] border border-blue-200">
+                    🕒 10:00 — 11:30
+                  </span>
+                  <span id="spot1Badge1" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200">
+                    예약필수
+                  </span>
+                  <span id="spot1Badge2" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                    프라이빗 다도 포함
+                  </span>
+                </div>
+
+                <!-- Title & Note -->
+                <h3 id="spot1Title" class="text-lg font-bold text-[#18181B] mb-1.5">
+                  아라시야마 대나무 숲길 &amp; 오코치 산장 다실
+                </h3>
+                <p id="spot1Note" class="text-xs sm:text-[13px] text-stone-600 leading-relaxed mb-4">
+                  <strong class="font-semibold text-[#18181B]">Director's Note:</strong> 비 오는 오전 시간대 대나무 잎에 맺히는 빗소리와 안개 낀 돌담길이 영화 속 장면을 그대로 재현합니다.
+                </p>
+              </div>
+
+              <!-- Bottom Actions -->
+              <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="openSpotIn360(0)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-[#FAF8F5] text-[#18181B] border border-[#DFDBD2] transition">
+                    <svg class="w-3.5 h-3.5 text-stone-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                    <span>360° 장면 가상체험</span>
+                  </button>
+                  <button type="button" onclick="openModal('teaBookingModal')" id="spot1BookingPill" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+                    <span>✓ 예약 목록에 담김</span>
+                  </button>
+                </div>
+
+                <button type="button" onclick="openModal('teaBookingModal')" id="spot1PriceBtn" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FAF8F5] hover:bg-[#F3F0EA] text-stone-700 border border-[#E5E0D5] transition">
+                  예상 체험비 ₩90,000 (2인)
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Transit Connector Bar -->
+          <div class="flex items-center justify-center py-1">
+            <div class="w-full flex items-center gap-3">
+              <div class="h-px bg-[#E5E0D5] flex-1"></div>
+              <div class="inline-flex flex-wrap items-center justify-center gap-2.5 bg-white px-4 py-2 rounded-xl border border-[#E5E0D5] shadow-2xs text-xs text-stone-700">
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                  <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>
+                  <span id="transitSummaryLabel">구간 이동: 란덴 전철 + 도보 · 24분 (5.2km) · 예상 교통비 ₩4,400</span>
+                </span>
+                <button type="button" onclick="openModal('transitModal')" id="transitDropdownBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#F3F0EA] border border-[#DFDBD2] font-semibold text-[#18181B] transition">
+                  <span>이동수단: 대중교통 (24분)</span>
+                  <span>⌄</span>
+                </button>
+              </div>
+              <div class="h-px bg-[#E5E0D5] flex-1"></div>
+            </div>
+          </div>
+
+          <!-- Spot Card 2 -->
+          <article class="bg-white rounded-2xl border border-[#E5E0D5] shadow-editorial overflow-hidden flex flex-col md:flex-row">
+            <!-- Left Photo -->
+            <div class="relative md:w-[310px] h-52 md:h-auto shrink-0 overflow-hidden bg-stone-900">
+              <img
+                id="spot2Img"
+                src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x400/3a2e28/ffffff?text=Gion+Shirakawa+Canal'"
+                alt="기온 시라카와 강변 목조 골목"
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
+              <span id="spot2Aspect" class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-xs text-white text-[11px] font-medium">
+                Evening Scene
+              </span>
+              <div class="absolute bottom-3 left-3 right-3 text-white">
+                <p id="spot2Match" class="text-xs font-bold">씬 매칭률 89%</p>
+                <p id="spot2MovieEn" class="text-[11px] text-white/80">Memories of Tomorrow — Shirakawa Canal</p>
+              </div>
+            </div>
+
+            <!-- Right Content -->
+            <div class="flex-1 p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <!-- Meta Tags -->
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                  <span id="spot2Time" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-[#1D4ED8] border border-blue-200">
+                    🕒 13:30 — 15:30
+                  </span>
+                  <span id="spot2Badge1" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                    무료 야외 로케이션
+                  </span>
+                </div>
+
+                <!-- Title & Note -->
+                <h3 id="spot2Title" class="text-lg font-bold text-[#18181B] mb-1.5">
+                  기온 시라카와 강변 목조 골목 &amp; 다쓰미바시 다리
+                </h3>
+                <p id="spot2Note" class="text-xs sm:text-[13px] text-stone-600 leading-relaxed mb-4">
+                  <strong class="font-semibold text-[#18181B]">Director's Note:</strong> 버드나무 아래 붉은 격자무늬 마치야 건물과 젖은 석판길이 어우러지는 대표 회상 씬 촬영지입니다.
+                </p>
+              </div>
+
+              <!-- Bottom Actions -->
+              <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="openSpotIn360(2)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-[#FAF8F5] text-[#18181B] border border-[#DFDBD2] transition">
+                    <svg class="w-3.5 h-3.5 text-stone-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                    <span>360° 장면 가상체험</span>
+                  </button>
+                  <button type="button" onclick="navigateToStep(3)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-[#FAF8F5] text-[#18181B] border border-[#DFDBD2] transition">
+                    <span>인근 마치야 료칸 체크인 연계</span>
+                  </button>
+                </div>
+
+                <button type="button" onclick="switchStep2SubView('map')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FAF8F5] hover:bg-[#F3F0EA] text-stone-700 border border-[#E5E0D5] transition">
+                  도보 6분 거리 숙소 연결
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Bottom Footer Navigation -->
+        <div class="mt-8 pt-5 border-t border-[#E5E0D5] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <button type="button" onclick="navigateToStep(1)" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#F3F0EA] text-[#18181B] text-xs font-semibold border border-[#DFDBD2] transition">
+            <span>←</span>
+            <span>Step 01. 조건 수정하기</span>
+          </button>
+
+          <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+            <span class="text-xs text-stone-500">확정 로케이션 기반 예약 항목 5건 자동 집계됨</span>
+            <button type="button" onclick="navigateToStep(3)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm transition">
+              <span>Step 03. 통합 예약 · 메시지 발송</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2B: 동선 지도/경로 (Route Map View) -->
+      <div id="step2MapView" class="hidden view-panel flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+        <!-- Sub-header Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="inline-flex items-center bg-white p-1 rounded-xl border border-[#E5E0D5] shadow-2xs">
+            <button type="button" onclick="switchStep2SubView('timeline')" class="px-4 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">
+              일정 타임라인
+            </button>
+            <button type="button" onclick="switchStep2SubView('map')" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#1E3A8A] text-white shadow-xs transition">
+              동선 지도/경로
+            </button>
+            <button type="button" onclick="switchStep2SubView('viewer')" class="px-4 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">
+              가상체험 뷰어
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="selectMapDay(1)" id="mapDay1" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#18181B] text-white">Day 1 · 아라시야마 &amp; 기온</button>
+            <button type="button" onclick="selectMapDay(2)" id="mapDay2" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5E0D5] text-stone-600 hover:text-stone-900">Day 2</button>
+            <button type="button" onclick="selectMapDay(3)" id="mapDay3" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5E0D5] text-stone-600 hover:text-stone-900">Day 3</button>
+            <button type="button" onclick="selectMapDay(4)" id="mapDay4" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5E0D5] text-stone-600 hover:text-stone-900">Day 4</button>
+          </div>
+        </div>
+
+        <!-- Split Grid: Left Summary Sidebar + Right Map Canvas -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[600px]">
+          <!-- Left Sidebar: Day 1 이동 동선 요약 -->
+          <aside class="lg:col-span-4 xl:col-span-3 bg-white rounded-2xl border border-[#E5E0D5] shadow-editorial p-5 flex flex-col justify-between">
+            <div>
+              <h3 id="mapSidebarTitle" class="text-lg font-bold text-[#18181B] mb-2">Day 1 이동 동선 요약</h3>
+              <span id="mapSidebarStats" class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#F3F0EA] text-stone-700 border border-[#E5E0D5] mb-5">
+                총 4.8km · 이동 42분 · 교통비 ₩5,800
+              </span>
+
+              <!-- Vertical Numbered Stops -->
+              <div class="space-y-3 relative">
+                <!-- Stop 1 -->
+                <div onclick="focusMapPin(1)" class="cursor-pointer rounded-xl bg-[#FAF8F5] hover:bg-blue-50/50 border border-[#E5E0D5] p-3.5 transition">
+                  <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-[#1E3A8A] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <div>
+                      <p class="text-xs font-bold text-[#18181B]">10:00 · 아라시야마 대나무 숲길</p>
+                      <p class="text-[11px] text-stone-500 mt-0.5">게이샤의 추억 촬영지</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Transit 1 -> 2 -->
+                <div onclick="openModal('transitModal')" class="cursor-pointer pl-3 py-1 flex items-center gap-3 text-xs text-stone-600 hover:text-[#1D4ED8] transition">
+                  <div class="w-px h-8 border-l-2 border-dashed border-stone-300 ml-2"></div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-base">🚃</span>
+                    <div>
+                      <p id="mapTransit1Label" class="font-medium text-[#18181B]">란덴 전철 + 도보 · 24분 (5.2km)</p>
+                      <p id="mapTransit1Cost" class="text-[11px] text-stone-500">₩4,400</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Stop 2 -->
+                <div onclick="focusMapPin(2)" class="cursor-pointer rounded-xl bg-[#FAF8F5] hover:bg-blue-50/50 border border-[#E5E0D5] p-3.5 transition">
+                  <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-[#1E3A8A] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <div>
+                      <p class="text-xs font-bold text-[#18181B]">13:30 · 기온 시라카와 강변 골목</p>
+                      <p class="text-[11px] text-stone-500 mt-0.5">내일의 기억 촬영지</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Transit 2 -> 3 -->
+                <div class="pl-3 py-1 flex items-center gap-3 text-xs text-stone-600">
+                  <div class="w-px h-8 border-l-2 border-dashed border-stone-300 ml-2"></div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-base">🚶</span>
+                    <div>
+                      <p class="font-medium text-[#18181B]">도보 · 6분 (0.4km)</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Stop 3 -->
+                <div onclick="focusMapPin(3)" class="cursor-pointer rounded-xl bg-[#FAF8F5] hover:bg-blue-50/50 border border-[#E5E0D5] p-3.5 transition">
+                  <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-[#1E3A8A] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <div>
+                      <p id="mapRyokanName" class="text-xs font-bold text-[#18181B]">16:00 · 교토 시라카와 마치야 료칸</p>
+                      <p class="text-[11px] text-stone-500 mt-0.5">전통 숙소 체크인</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sidebar Bottom Buttons -->
+            <div class="grid grid-cols-2 gap-2 pt-5 mt-5 border-t border-[#F3F0EA]">
+              <button type="button" onclick="showToast('동선 순서가 최적의 이동 시간(42분) 기준으로 정렬되어 있습니다.')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-[#FAF8F5] text-[#18181B] border border-[#DFDBD2] transition">
+                동선 순서 최적화
+              </button>
+              <button type="button" onclick="openModal('transitModal')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-[#FAF8F5] text-[#18181B] border border-[#DFDBD2] transition">
+                경로 재계산
+              </button>
+            </div>
+          </aside>
+
+          <!-- Right Interactive Stylized Kyoto Route Map -->
+          <div class="lg:col-span-8 xl:col-span-9 relative rounded-2xl border border-[#DFDBD2] overflow-hidden shadow-editorial map-canvas-bg min-h-[520px] flex items-center justify-center">
+            
+            <!-- Stylized Kyoto Vector City Map SVG -->
+            <svg id="kyotoRouteSvg" viewBox="0 0 1000 620" class="w-full h-full object-cover transition-transform duration-300" style="transform: scale(1);">
+              <!-- Green Mountain & Park Zones (Arashiyama West & Higashiyama East) -->
+              <path d="M0,0 L280,0 C240,140 210,260 260,380 C300,480 220,560 180,620 L0,620 Z" fill="#DCE5CE" />
+              <path d="M870,0 L1000,0 L1000,620 L920,620 C880,460 910,250 870,0 Z" fill="#DCE5CE" />
+              <rect x="460" y="60" width="90" height="75" rx="8" fill="#DCE5CE" opacity="0.85" />
+              <rect x="690" y="180" width="75" height="65" rx="8" fill="#DCE5CE" opacity="0.85" />
+
+              <!-- Katsura River (West) & Kamo River (East) -->
+              <path d="M130,0 C170,130 140,220 210,300 C275,375 310,490 340,620" fill="none" stroke="#B6D4EA" stroke-width="18" stroke-linecap="round" />
+              <path d="M775,0 C785,180 795,380 780,620" fill="none" stroke="#B6D4EA" stroke-width="15" stroke-linecap="round" />
+              <!-- Shirakawa Canal Branch -->
+              <path d="M785,375 C830,375 880,365 950,360" fill="none" stroke="#B6D4EA" stroke-width="7" />
+
+              <!-- City Arterial Roads -->
+              <g stroke="#FFFFFF" stroke-width="7" fill="none">
+                <line x1="0" y1="210" x2="1000" y2="210" />
+                <line x1="0" y1="385" x2="1000" y2="385" />
+                <line x1="0" y1="510" x2="1000" y2="510" />
+                <line x1="420" y1="0" x2="420" y2="620" />
+                <line x1="610" y1="0" x2="610" y2="620" />
+                <line x1="845" y1="0" x2="845" y2="620" />
+              </g>
+              <g stroke="#E6D5A7" stroke-width="4" fill="none">
+                <path d="M220,285 Q420,260 610,330 T980,340" />
+                <path d="M350,620 L480,385 L520,0" />
+              </g>
+
+              <!-- Railway Tracks (Dashed) -->
+              <g id="transitLinesGroup">
+                <path d="M110,275 L340,345 L620,345 L830,395" fill="none" stroke="#64748B" stroke-width="3" stroke-dasharray="6,6" />
+                <path d="M150,565 L490,535 L780,535 L980,470" fill="none" stroke="#64748B" stroke-width="3" stroke-dasharray="8,6" />
+              </g>
+
+              <!-- Active Route Polyline (Blue) -->
+              <path
+                id="activeRoutePath"
+                d="M235,310 C320,285 410,315 495,345 L555,345 L555,392 L765,392 L832,378 L825,425"
+                fill="none"
+                stroke="#1D4ED8"
+                stroke-width="6.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- White inner highlight on route -->
+              <path
+                d="M235,310 C320,285 410,315 495,345 L555,345 L555,392 L765,392 L832,378 L825,425"
+                fill="none"
+                stroke="#93C5FD"
+                stroke-width="1.5"
+                stroke-dasharray="6,8"
+                stroke-linecap="round"
+              />
+
+              <!-- Intermediate Tram Station Squares -->
+              <g fill="#FFFFFF" stroke="#475569" stroke-width="2">
+                <rect x="445" y="339" width="10" height="10" rx="2" />
+                <rect x="550" y="387" width="10" height="10" rx="2" />
+                <rect x="655" y="387" width="10" height="10" rx="2" />
+                <rect x="745" y="387" width="10" height="10" rx="2" />
+              </g>
+
+              <!-- Pin 1: Arashiyama Bamboo Grove -->
+              <g id="mapPinGroup1" class="cursor-pointer" onclick="openSpotIn360(0)">
+                <circle cx="235" cy="310" r="16" fill="#1D4ED8" fill-opacity="0.2" />
+                <path d="M235,280 C224,280 216,288 216,298 C216,311 235,326 235,326 C235,326 254,311 254,298 C254,288 246,280 235,280 Z" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="2.5" />
+                <circle cx="235" cy="297" r="5" fill="#FFFFFF" />
+              </g>
+
+              <!-- Pin 2: Gion Shirakawa Alley -->
+              <g id="mapPinGroup2" class="cursor-pointer" onclick="openSpotIn360(2)">
+                <circle cx="832" cy="378" r="16" fill="#1D4ED8" fill-opacity="0.2" />
+                <path d="M832,348 C821,348 813,356 813,366 C813,379 832,394 832,394 C832,394 851,379 851,366 C851,356 843,348 832,348 Z" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="2.5" />
+                <circle cx="832" cy="365" r="5" fill="#FFFFFF" />
+              </g>
+
+              <!-- Pin 3: Kyoto Machiya Ryokan -->
+              <g id="mapPinGroup3" class="cursor-pointer" onclick="openModal('altCompareModal')">
+                <circle cx="825" cy="425" r="14" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5" />
+                <rect x="819" y="421" width="12" height="8" rx="1.5" fill="#FFFFFF" />
+              </g>
+            </svg>
+
+            <!-- Photo Callout Card 1: Arashiyama -->
+            <div id="mapCallout1" onclick="openSpotIn360(0)" class="cursor-pointer absolute top-[26%] left-[12%] sm:left-[15%] flex flex-col items-center group">
+              <div class="w-24 h-16 sm:w-28 sm:h-20 rounded-xl overflow-hidden border-2 border-white shadow-lg mb-1.5 group-hover:scale-105 transition-transform">
+                <img src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/200x140/274337/ffffff?text=Arashiyama'" alt="Arashiyama" class="w-full h-full object-cover" />
+              </div>
+              <span class="px-3 py-1 rounded-lg bg-white/95 backdrop-blur-xs text-[11px] sm:text-xs font-bold text-[#18181B] shadow-md border border-stone-200">
+                1. 아라시야마 대나무 숲길
+              </span>
+            </div>
+
+            <!-- Photo Callout Card 2: Gion Shirakawa -->
+            <div id="mapCallout2" onclick="openSpotIn360(2)" class="cursor-pointer absolute top-[38%] right-[8%] sm:right-[11%] flex flex-col items-center group">
+              <div class="w-24 h-16 sm:w-28 sm:h-20 rounded-xl overflow-hidden border-2 border-white shadow-lg mb-1.5 group-hover:scale-105 transition-transform">
+                <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/200x140/3a2e28/ffffff?text=Gion'" alt="Gion" class="w-full h-full object-cover" />
+              </div>
+              <span class="px-3 py-1 rounded-lg bg-white/95 backdrop-blur-xs text-[11px] sm:text-xs font-bold text-[#18181B] shadow-md border border-stone-200">
+                2. 기온 시라카와 골목
+              </span>
+            </div>
+
+            <!-- Callout Badge 3: Ryokan -->
+            <div onclick="openModal('altCompareModal')" class="cursor-pointer absolute top-[69%] right-[7%] sm:right-[10%]">
+              <span id="mapCalloutRyokan" class="px-3 py-1 rounded-lg bg-white/95 backdrop-blur-xs text-[11px] sm:text-xs font-bold text-[#18181B] shadow-md border border-stone-200 hover:border-[#1D4ED8] transition">
+                3. 교토 마치야 료칸
+              </span>
+            </div>
+
+            <!-- Top-Left Map Zoom Controls -->
+            <div class="absolute top-4 left-4 flex flex-col bg-white rounded-xl border border-stone-200 shadow-md overflow-hidden">
+              <button type="button" onclick="zoomMap(0.15)" class="w-9 h-9 flex items-center justify-center text-stone-700 hover:bg-stone-100 font-bold border-b border-stone-200">+</button>
+              <button type="button" onclick="zoomMap(-0.15)" class="w-9 h-9 flex items-center justify-center text-stone-700 hover:bg-stone-100 font-bold">−</button>
+            </div>
+
+            <!-- Top-Right Layer Toggles Card -->
+            <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-xs rounded-xl border border-stone-200 shadow-md p-2.5 space-y-1.5 text-xs">
+              <button type="button" onclick="toggleMapLayer('photos', this)" data-on="true" class="w-full flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-stone-100 text-[#18181B] font-medium text-left">
+                <span>🖼️</span>
+                <span>로케이션 사진 표시</span>
+              </button>
+              <button type="button" onclick="toggleMapLayer('transit', this)" data-on="true" class="w-full flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-stone-100 text-[#18181B] font-medium text-left">
+                <span>🚃</span>
+                <span>대중교통 노선</span>
+              </button>
+              <button type="button" onclick="toggleMapLayer('pins', this)" data-on="true" class="w-full flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-stone-100 text-[#18181B] font-medium text-left">
+                <span>📍</span>
+                <span>영화 촬영지 핀</span>
+              </button>
+            </div>
+
+            <!-- Bottom Floating Efficiency Bar -->
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 w-[92%] sm:w-auto max-w-xl bg-white/95 backdrop-blur-md rounded-xl border border-stone-200 shadow-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 text-xs font-semibold text-[#18181B]">
+                <span class="text-[#1D4ED8]">➤</span>
+                <span>이동 효율성 최상 (대중교통 연계 최적화)</span>
+              </div>
+              <button type="button" onclick="switchStep2SubView('timeline'); showToast('최적화된 동선이 일정 타임라인에 반영되었습니다.')" class="px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition">
+                이 동선 일정표에 반영
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2C: 가상체험 뷰어 (Dark Cinema 360° Mode) -->
+      <div id="step2ViewerView" class="hidden view-panel flex-1 flex flex-col bg-[#0F172A] text-white">
+        <!-- Main Panoramic Viewport -->
+        <div class="relative flex-1 min-h-[540px] lg:min-h-[620px] overflow-hidden select-none">
+          <!-- Base Real-World 360° Background Image -->
+          <img
+            id="viewerBaseImg"
+            src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=1800&q=85"
+            onerror="this.src='https://placehold.co/1600x900/1b3329/ffffff?text=360+Panoramic+Kyoto+Scene'"
+            alt="360 Panoramic View"
+            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out"
+            style="transform: scale(1.05) translate(0px, 0px);"
+          />
+
+          <!-- AR Movie Scene Overlay Layer (Controlled by Opacity Slider) -->
+          <div id="arOverlayLayer" class="absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-150" style="opacity: 0.65;">
+            <div class="relative w-[85%] max-w-2xl aspect-[16/10] rounded-2xl overflow-hidden shadow-2xl border border-white/20" style="mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, black 55%, transparent 100%); -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, black 55%, transparent 100%);">
+              <img
+                id="viewerOverlayImg"
+                src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1200&q=80"
+                onerror="this.src='https://placehold.co/1000x625/3b2f2f/ffffff?text=Cinema+Scene+Overlay'"
+                alt="Cinema Scene AR Overlay"
+                class="w-full h-full object-cover sepia-[0.28] contrast-110"
+              />
+            </div>
+          </div>
+
+          <!-- Top-Center AR Scene Overlay Slider Control -->
+          <div class="relative z-10 pt-5 px-4 flex justify-center">
+            <div class="w-full max-w-md bg-slate-900/80 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3.5 shadow-2xl text-center">
+              <p class="text-xs font-bold text-white mb-2">영화 장면 겹쳐보기 (AR Scene Overlay)</p>
+              <input
+                type="range"
+                id="arOpacitySlider"
+                min="0"
+                max="100"
+                value="65"
+                oninput="updateArOverlay(this.value)"
+                class="ar-slider w-full mb-2"
+              />
+              <p id="arOverlayCaption" class="text-[11px] text-slate-300">
+                영화 &lt;게이샤의 추억 (2005)&gt; 00:42:18 씬 오버레이 (투명도 65%)
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom-Center Cinematic Dialogue Quote -->
+          <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 w-[90%] max-w-lg pointer-events-none">
+            <div class="bg-slate-950/75 backdrop-blur-md border border-white/10 rounded-xl px-5 py-3 text-center shadow-xl">
+              <p id="viewerQuoteText" class="italic text-xs sm:text-sm text-white font-serif tracking-wide">
+                "Every step in the rain echoes the scene."
+              </p>
+              <p id="viewerQuoteSource" class="text-[11px] text-slate-300 mt-0.5">
+                — Memoirs of a Geisha (2005)
+              </p>
+            </div>
+          </div>
+
+          <!-- Left-Side 360° D-Pad & Zoom Controls -->
+          <div class="hidden sm:flex flex-col items-center gap-2.5 absolute left-5 bottom-5 z-10">
+            <!-- D-Pad -->
+            <div class="w-12 h-12 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/15 flex items-center justify-center relative shadow-lg">
+              <button type="button" onclick="pan360(0, 18)" class="absolute top-1 text-[10px] text-slate-300 hover:text-white">▲</button>
+              <button type="button" onclick="pan360(0, -18)" class="absolute bottom-1 text-[10px] text-slate-300 hover:text-white">▼</button>
+              <button type="button" onclick="pan360(24, 0)" class="absolute left-1.5 text-[10px] text-slate-300 hover:text-white">◀</button>
+              <button type="button" onclick="pan360(-24, 0)" class="absolute right-1.5 text-[10px] text-slate-300 hover:text-white">▶</button>
+              <button type="button" onclick="reset360Camera()" class="w-3.5 h-3.5 rounded-full bg-white/80 hover:bg-white" title="시점 초기화"></button>
+            </div>
+
+            <!-- Zoom +/- -->
+            <div class="flex flex-col bg-slate-900/80 backdrop-blur-md border border-white/15 rounded-xl overflow-hidden shadow-lg">
+              <button type="button" onclick="zoom360(0.12)" class="w-9 h-8 flex items-center justify-center text-sm font-bold text-slate-200 hover:bg-white/10 border-b border-white/10">+</button>
+              <button type="button" onclick="zoom360(-0.12)" class="w-9 h-8 flex items-center justify-center text-sm font-bold text-slate-200 hover:bg-white/10">−</button>
+            </div>
+
+            <!-- Gyro Status Badge -->
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="reset360Camera()" class="w-8 h-8 rounded-lg bg-slate-900/80 border border-white/15 flex items-center justify-center text-xs text-slate-300 hover:text-white" title="전체화면 리셋">⛶</button>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-900/80 backdrop-blur-md border border-white/15 text-[11px] text-slate-200">
+                360° Gyro &amp; Panoramic Active
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Floating Dark Glass Spot Info Card -->
+          <aside class="relative md:absolute md:right-5 md:top-1/2 md:-translate-y-1/2 z-10 mx-4 mt-4 md:mx-0 md:mt-0 md:w-80 bg-slate-900/85 backdrop-blur-xl border border-white/15 rounded-2xl p-5 shadow-2xl">
+            <p class="text-[11px] text-slate-400 font-medium mb-1">스팟 세부 정보 카드</p>
+            <h3 id="viewerSpotTitle" class="text-lg font-bold text-white leading-snug mb-2">
+              아라시야마 대나무 숲길 (사거리 북측)
+            </h3>
+            <span id="viewerSpotMatch" class="inline-block px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30 mb-3">
+              씬 매칭률 94%
+            </span>
+            <p id="viewerSpotDesc" class="text-xs text-slate-300 leading-relaxed mb-4">
+              영화 속 사유리가 인력거를 타고 지나가던 교토의 대표적인 로케이션. 빗소리와 대나무 숲의 고요한 울림이 특징.
+            </p>
+
+            <div class="space-y-1.5 text-[11px] text-slate-300 pb-4 mb-4 border-b border-white/10">
+              <p id="viewerSpotDuration">🕒 관람 소요 시간: 약 30~40분</p>
+              <p id="viewerSpotBestTime">🕒 추천 방문 시간: 10:00 — 11:30 (안개 낀 오전)</p>
+            </div>
+
+            <div class="space-y-2">
+              <button type="button" onclick="showToast('해당 로케이션이 Step 03 통합 예약 목록에 확정 반영되었습니다.')" class="w-full py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold shadow-md transition">
+                이 장소 예약 항목에 추가
+              </button>
+              <button type="button" onclick="toggleCompareSplit()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-medium border border-white/10 transition">
+                영화 스틸컷과 1:1 비교
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Bottom Filmstrip: 영화 로케이션 스팟 360° 투어 목록 -->
+        <div class="bg-[#0B1120] border-t border-slate-800 px-4 sm:px-8 py-4">
+          <div class="max-w-5xl mx-auto">
+            <p class="text-xs font-bold text-slate-200 mb-2.5">영화 로케이션 스팟 360° 투어 목록</p>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="viewerFilmstrip">
+              <!-- Populated & Interactive via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 03: 통합 예약 · 메시지 발송 (Scene 03 · One-Stop Booking)         -->
+    <!-- ===================================================================== -->
+    <section id="step3Section" class="hidden view-panel max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+      <!-- Top Editorial Title & Live Status Counters -->
+      <div class="mb-6">
+        <p class="font-serif italic text-[#A16207] text-base sm:text-lg mb-1">
+          Scene 03 · One-Stop Booking &amp; Vendor Dispatch
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-2xl sm:text-[30px] font-bold tracking-tight text-[#18181B]">
+            통합 예약 현황 · 업체 요청 메시지 발송
+          </h2>
+          <div class="flex items-center gap-1.5" id="bookingStatusBadges">
+            <span id="badgeConfirmedCount" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white">확정 2건</span>
+            <span id="badgePendingCount" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500 text-white">요청중 2건</span>
+            <span id="badgeUnbookedCount" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-500 text-white">미예약 1건</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Main Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- LEFT COLUMN: 일정 연계 예약 항목 (총 5건) -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-[#E5E0D5] shadow-editorial overflow-hidden">
+          <!-- Header -->
+          <div class="px-5 py-4 bg-[#FAF8F5] border-b border-[#E5E0D5] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-bold text-sm text-[#18181B]">
+              <span>📅</span>
+              <span>일정 연계 예약 항목 (총 5건)</span>
+            </div>
+            <div class="text-xs text-stone-600">
+              총 예상 금액 <strong id="step3TotalAmount" class="text-sm font-bold text-[#18181B] ml-1">₩1,618,400</strong>
+            </div>
+          </div>
+
+          <!-- Booking Items List -->
+          <div class="divide-y divide-[#F3F0EA]" id="bookingItemsList">
+            <!-- Item 1: Flight -->
+            <div class="p-4 sm:p-5 flex items-start justify-between gap-3 hover:bg-[#FAF8F5]/50 transition">
+              <div class="flex items-start gap-3">
+                <input type="checkbox" checked onchange="recalculateBookingSummary()" class="booking-item-check mt-1 w-4 h-4 rounded accent-[#18181B] cursor-pointer" data-price="640000" data-status="confirmed" />
+                <div>
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="text-xs text-stone-500 font-medium">✈️ 항공</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-600 text-white">예약확정</span>
+                  </div>
+                  <p class="text-sm font-bold text-[#18181B]">인천(ICN) ↔ 간사이(KIX) 왕복 항공편</p>
+                  <p class="text-xs text-stone-500 mt-0.5">10/12 09:30 출발 · 성인 2명 · 대한항공 KE723</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-bold text-[#18181B]">₩640,000</p>
+                <p class="text-[11px] text-stone-500 mt-0.5">e-티켓 발급완료</p>
+              </div>
+            </div>
+
+            <!-- Item 2: Ryokan Accommodation (Swappable via Alternative Compare Modal) -->
+            <div class="p-4 sm:p-5 flex items-start justify-between gap-3 hover:bg-[#FAF8F5]/50 transition">
+              <div class="flex items-start gap-3">
+                <input type="checkbox" checked onchange="recalculateBookingSummary()" id="hotelCheckbox" class="booking-item-check mt-1 w-4 h-4 rounded accent-[#18181B] cursor-pointer" data-price="820000" data-status="pending" />
+                <div>
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="text-xs text-stone-500 font-medium">🏨 숙소</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500 text-white">요청중</span>
+                  </div>
+                  <p id="step3HotelTitle" class="text-sm font-bold text-[#18181B]">교토 시라카와 마치야 부티크 료칸 (3박)</p>
+                  <p id="step3HotelDesc" class="text-xs text-stone-500 mt-0.5">10/12 - 10/15 · 가이세키 석식 &amp; 정원 뷰 객실 요청</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0 flex flex-col items-end">
+                <p id="step3HotelPrice" class="text-sm font-bold text-[#18181B]">₩820,000</p>
+                <p class="text-[11px] text-amber-600 font-medium mt-0.5">회신 대기중</p>
+                <button type="button" onclick="openModal('altCompareModal')" class="mt-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white hover:bg-[#F3F0EA] text-[#18181B] border border-[#DFDBD2] transition">
+                  대안 비교
+                </button>
+              </div>
+            </div>
+
+            <!-- Item 3: Tea Ceremony Experience (Bookable via Tea Booking Modal) -->
+            <div class="p-4 sm:p-5 flex items-start justify-between gap-3 hover:bg-[#FAF8F5]/50 transition">
+              <div class="flex items-start gap-3">
+                <input type="checkbox" checked onchange="recalculateBookingSummary()" id="teaCheckbox" class="booking-item-check mt-1 w-4 h-4 rounded accent-[#18181B] cursor-pointer" data-price="90000" data-status="unbooked" />
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="text-xs text-stone-500 font-medium">📍 예약필수 장소</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-600 text-white">예약필수</span>
+                    <span id="teaStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-700 text-white">미예약</span>
+                  </div>
+                  <p class="text-sm font-bold text-[#18181B]">아라시야마 오코치 산장 프라이빗 다도 체험</p>
+                  <p class="text-xs text-stone-500 mt-0.5">10/12 11:00 · 2인 · 영화 촬영 정원 도슨트 포함</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0 flex flex-col items-end">
+                <p class="text-sm font-bold text-[#18181B]">₩90,000</p>
+                <button type="button" onclick="openModal('teaBookingModal')" id="teaActionBtn" class="mt-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#18181B] hover:bg-stone-800 text-white transition">
+                  즉시 예약 확정
+                </button>
+              </div>
+            </div>
+
+            <!-- Item 4: Transit Pass -->
+            <div class="p-4 sm:p-5 flex items-start justify-between gap-3 hover:bg-[#FAF8F5]/50 transition">
+              <div class="flex items-start gap-3">
+                <input type="checkbox" checked onchange="recalculateBookingSummary()" class="booking-item-check mt-1 w-4 h-4 rounded accent-[#18181B] cursor-pointer" data-price="68400" data-status="confirmed" />
+                <div>
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="text-xs text-stone-500 font-medium">🚆 교통패스</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-600 text-white">예약확정</span>
+                  </div>
+                  <p class="text-sm font-bold text-[#18181B]">하루카 특급열차 + 교토 전철 통합 패스 (2매)</p>
+                  <p class="text-xs text-stone-500 mt-0.5">간사이 공항 ↔ 교토역 왕복 및 시내 전 노선 이용</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-bold text-[#18181B]">₩68,400</p>
+                <p class="text-[11px] text-stone-500 mt-0.5">QR 바우처 발급</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: 업체 예약 요청 메시지 · 문서 발송 -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-[#E5E0D5] shadow-editorial p-5 sm:p-6">
+          <!-- Top Bar: Title + Language Switcher -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-base font-bold text-[#18181B]">업체 예약 요청 메시지 · 문서 발송</h3>
+            <div class="inline-flex items-center bg-[#F3F0EA] p-1 rounded-lg border border-[#E5E0D5]" id="step3LangSwitcher">
+              <button type="button" onclick="switchDispatchLanguage('ko')" data-lang="ko" class="lang-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-[#18181B] text-white transition">한국어</button>
+              <button type="button" onclick="switchDispatchLanguage('ja')" data-lang="ja" class="lang-btn px-2.5 py-1 rounded-md text-xs font-medium text-stone-600 hover:text-stone-900 transition">日本語</button>
+              <button type="button" onclick="switchDispatchLanguage('en')" data-lang="en" class="lang-btn px-2.5 py-1 rounded-md text-xs font-medium text-stone-600 hover:text-stone-900 transition">EN</button>
+            </div>
+          </div>
+
+          <!-- Channel Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 bg-[#F3F0EA] p-1 rounded-xl border border-[#E5E0D5] mb-4" id="dispatchChannelTabs">
+            <button type="button" onclick="selectDispatchChannel(this, 'email')" class="ch-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-[#18181B] shadow-2xs transition">이메일 발송</button>
+            <button type="button" onclick="selectDispatchChannel(this, 'sms')" class="ch-btn py-1.5 px-2 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">메시지(SMS/LINE)</button>
+            <button type="button" onclick="openModal('vendorEditorModal')" class="py-1.5 px-2 rounded-lg text-xs font-medium text-stone-600 hover:text-[#1D4ED8] transition">일정표 PDF 첨부</button>
+          </div>
+
+          <!-- Editable Message Textarea -->
+          <div class="relative mb-3.5">
+            <textarea id="step3MessageTextarea" rows="9" class="w-full rounded-xl border border-[#DFDBD2] bg-[#FAF8F5]/60 focus:bg-white focus:border-[#1D4ED8] p-4 text-xs sm:text-[13px] text-[#18181B] leading-relaxed outline-none transition">안녕하세요, CineTrip Studio 예약 담당팀입니다.
+아래 일정으로 성인 2명 프라이빗 다도 체험 및 정원 투어 예약을 요청드립니다.
+
+- 희망 일시: 2026년 10월 12일(월) 11:00
+- 인원 및 옵션: 성인 2명 (영화 로케이션 촬영 스팟 안내 포함)
+- 첨부 문서: CineTrip_Kyoto_Itinerary_3N4D.pdf
+
+예약 가능 여부 회신 부탁드립니다.
+감사합니다.</textarea>
+            <button type="button" onclick="openModal('vendorEditorModal')" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-white/95 hover:bg-blue-50 text-[11px] font-semibold text-[#1D4ED8] border border-blue-200 shadow-2xs transition">
+              상세 편집기 열기 ↗
+            </button>
+          </div>
+
+          <!-- Green Dispatch Confirmation Banner -->
+          <div id="dispatchStatusBanner" class="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800 flex items-center gap-2">
+            <span class="font-bold">✓</span>
+            <span id="dispatchStatusText">선택된 3개 업체로 예약 요청서 및 일정표 PDF가 일괄 발송되었습니다.</span>
+          </div>
+
+          <!-- Primary Batch Send Button -->
+          <button type="button" onclick="triggerBatchDispatch()" class="w-full py-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            선택 항목 업체 예약 요청 일괄 발송하기
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <div class="mt-8 pt-5 border-t border-[#E5E0D5] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <button type="button" onclick="navigateToStep(2, 'timeline')" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#F3F0EA] text-[#18181B] text-xs font-semibold border border-[#DFDBD2] transition">
+          <span>←</span>
+          <span>Step 02. 일정 · 동선으로 돌아가기</span>
+        </button>
+        <button type="button" onclick="navigateToStep(1)" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-[#F3F0EA] text-[#18181B] text-xs font-semibold border border-[#DFDBD2] transition">
+          처음(Step 01)부터 새 여행 만들기
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FLOATING QUICK PREVIEW DOCK (ALL 10 SCREENS) ==================== -->
+  <div class="fixed bottom-4 right-4 z-30">
+    <div id="quickJumpDrawer" class="hidden mb-2 w-72 bg-white/95 backdrop-blur-md rounded-2xl border border-[#DFDBD2] shadow-2xl p-3 text-xs">
+      <div class="flex items-center justify-between pb-2 mb-2 border-b border-stone-100">
+        <span class="font-bold text-[#18181B]">전체 10개 화면 · 모달 빠른 이동</span>
+        <button type="button" onclick="toggleQuickJump()" class="text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <div class="space-y-1 max-h-72 overflow-y-auto pr-1">
+        <p class="text-[10px] font-bold text-stone-400 uppercase px-2 pt-1">Main Screens (5)</p>
+        <button onclick="navigateToStep(1); toggleQuickJump()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#F3F0EA] font-medium">01. 조건 입력 (Main)</button>
+        <button onclick="navigateToStep(2, 'timeline'); toggleQuickJump()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#F3F0EA] font-medium">02. 일정 · 동선 타임라인</button>
+        <button onclick="navigateToStep(2, 'viewer'); toggleQuickJump()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#F3F0EA] font-medium">02-1. 360° 가상체험 뷰어</button>
+        <button onclick="navigateToStep(2, 'map'); toggleQuickJump()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#F3F0EA] font-medium">02-2. 동선 지도/경로</button>
+        <button onclick="navigateToStep(3); toggleQuickJump()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#F3F0EA] font-medium">03. 통합 예약 · 메시지 발송</button>
+        <p class="text-[10px] font-bold text-stone-400 uppercase px-2 pt-2">Interactive Modals (5)</p>
+        <button onclick="openModal('stillMatchModal'); toggleQuickJump()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-blue-50 text-[#1D4ED8] font-medium">Modal A. 영화 스틸컷 매칭 분석</button>
+        <button onclick="openModal('transitModal'); toggleQuickJump()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-blue-50 text-[#1D4ED8] font-medium">Modal B. 구간 이동수단 변경</button>
+        <button onclick="openModal('teaBookingModal'); toggleQuickJump()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-blue-50 text-[#1D4ED8] font-medium">Modal C. 프라이빗 다도 체험 결제</button>
+        <button onclick="openModal('altCompareModal'); toggleQuickJump()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-blue-50 text-[#1D4ED8] font-medium">Modal D. 대안 비교 · 교체 옵션</button>
+        <button onclick="openModal('vendorEditorModal'); toggleQuickJump()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-blue-50 text-[#1D4ED8] font-medium">Modal E. 업체 예약 요청서 편집</button>
+      </div>
+    </div>
+    <button type="button" onclick="toggleQuickJump()" class="ml-auto flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#18181B]/90 hover:bg-[#18181B] text-white text-xs font-medium shadow-lg backdrop-blur-xs border border-white/10 transition">
+      <span>🧭</span>
+      <span>화면 빠른 이동 (10)</span>
+    </button>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-medium shadow-xl">
+    <span class="text-emerald-400">✓</span>
+    <span id="toastMessage">알림 메시지</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL A: 영화 스틸컷 매칭 분석 결과                                      -->
+  <!-- ===================================================================== -->
+  <div id="stillMatchModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-[#E5E0D5] shadow-modal w-full max-w-2xl overflow-hidden my-auto">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-[#F3F0EA] flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#F3F0EA] flex items-center justify-center text-stone-700 shrink-0 mt-0.5">
+            📷
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-[#18181B]">영화 스틸컷 매칭 분석 결과</h3>
+            <p class="text-xs text-stone-500">업로드된 이미지와 일치하는 로케이션 후보를 찾았습니다.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('stillMatchModal')" class="text-stone-400 hover:text-stone-700 text-lg leading-none p-1">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 space-y-3.5 max-h-[70vh] overflow-y-auto">
+        <!-- Uploaded Image Banner -->
+        <div class="rounded-xl bg-[#F3F0EA] border border-[#E5E0D5] p-3 flex items-center gap-3.5">
+          <img src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=240&q=80" onerror="this.src='https://placehold.co/120x120/2d4a3e/ffffff?text=Still'" alt="Uploaded still" class="w-16 h-16 rounded-lg object-cover shrink-0" />
+          <div>
+            <p class="text-[11px] text-stone-500">업로드 이미지</p>
+            <p class="text-sm font-bold text-[#18181B]">kyoto_bamboo_rain_still.jpg</p>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+              분석 완료 · Match 94%
+            </span>
+          </div>
+        </div>
+
+        <!-- Candidate 1 (Selected) -->
+        <div id="matchCand1" class="rounded-xl border-2 border-[#1D4ED8] bg-blue-50/15 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 transition">
+          <div class="flex items-center gap-3.5">
+            <div class="relative w-28 h-18 rounded-lg overflow-hidden shrink-0">
+              <img src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=320&q=80" onerror="this.src='https://placehold.co/200x120/274337/ffffff?text=Bamboo'" alt="Arashiyama" class="w-full h-full object-cover" />
+              <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px]">2.39:1</span>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-[#18181B]">아라시야마 대나무 숲길 (사거리 북측)</h4>
+              <div class="flex flex-wrap items-center gap-1.5 my-1">
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">매칭률 94%</span>
+                <span class="px-2 py-0.5 rounded text-[11px] bg-[#F3F0EA] text-stone-600">영화 &lt;게이샤의 추억 (2005)&gt; 로케이션</span>
+              </div>
+              <p class="text-xs text-stone-600">작품 속 사유리가 인력거를 타고 지나가는 명장면의 무대.</p>
+            </div>
+          </div>
+          <div class="flex sm:flex-col items-center gap-1 shrink-0 w-full sm:w-auto justify-end">
+            <button type="button" onclick="toggleStillCandidate(1, this)" data-selected="true" class="px-3.5 py-1.5 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold transition">
+              일정에 반영하기
+            </button>
+            <span class="cand-check text-[11px] font-semibold text-[#1D4ED8]">✓ 반영됨</span>
+          </div>
+        </div>
+
+        <!-- Candidate 2 -->
+        <div id="matchCand2" class="rounded-xl border border-[#E5E0D5] bg-white p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 transition">
+          <div class="flex items-center gap-3.5">
+            <img src="https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=320&q=80" onerror="this.src='https://placehold.co/200x120/3c4c38/ffffff?text=Okochi'" alt="Okochi" class="w-28 h-18 rounded-lg object-cover shrink-0" />
+            <div>
+              <h4 class="text-sm font-bold text-[#18181B]">오코치 산장 정원 &amp; 다실</h4>
+              <div class="flex flex-wrap items-center gap-1.5 my-1">
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-800">매칭률 88%</span>
+                <span class="px-2 py-0.5 rounded text-[11px] bg-[#F3F0EA] text-stone-600">영화 촬영지 &amp; 다도 체험 스팟</span>
+              </div>
+              <p class="text-xs text-stone-600">대나무 숲길과 이어지는 일본 전통 정원과 차실.</p>
+            </div>
+          </div>
+          <div class="flex sm:flex-col items-center gap-1 shrink-0 w-full sm:w-auto justify-end">
+            <button type="button" onclick="toggleStillCandidate(2, this)" data-selected="false" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-stone-50 text-[#18181B] border border-[#DFDBD2] text-xs font-semibold transition">
+              후보 추가
+            </button>
+            <span class="cand-check hidden text-[11px] font-semibold text-[#1D4ED8]">✓ 반영됨</span>
+          </div>
+        </div>
+
+        <!-- Candidate 3 -->
+        <div id="matchCand3" class="rounded-xl border border-[#E5E0D5] bg-white p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 transition">
+          <div class="flex items-center gap-3.5">
+            <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=320&q=80" onerror="this.src='https://placehold.co/200x120/4a3a2f/ffffff?text=Gion'" alt="Gion" class="w-28 h-18 rounded-lg object-cover shrink-0" />
+            <div>
+              <h4 class="text-sm font-bold text-[#18181B]">기온 시라카와 강변 골목</h4>
+              <div class="flex flex-wrap items-center gap-1.5 my-1">
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-800">매칭률 82%</span>
+                <span class="px-2 py-0.5 rounded text-[11px] bg-[#F3F0EA] text-stone-600">영화 &lt;내일의 기억&gt; 회상 씬</span>
+              </div>
+              <p class="text-xs text-stone-600">강변 버드나무와 목조 가옥이 어우러진 산책길.</p>
+            </div>
+          </div>
+          <div class="flex sm:flex-col items-center gap-1 shrink-0 w-full sm:w-auto justify-end">
+            <button type="button" onclick="toggleStillCandidate(3, this)" data-selected="false" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-stone-50 text-[#18181B] border border-[#DFDBD2] text-xs font-semibold transition">
+              후보 추가
+            </button>
+            <span class="cand-check hidden text-[11px] font-semibold text-[#1D4ED8]">✓ 반영됨</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 bg-[#FAF8F5] border-t border-[#E5E0D5] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p class="text-xs text-stone-500">매칭된 로케이션을 일정에 반영하면 동선과 예약 항목이 자동 설계됩니다.</p>
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button type="button" onclick="closeModal('stillMatchModal')" class="px-4 py-2 rounded-lg bg-white border border-[#DFDBD2] text-xs font-semibold text-stone-700 hover:bg-stone-50">취소</button>
+          <button type="button" onclick="closeModal('stillMatchModal'); navigateToStep(2, 'timeline')" class="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold">
+            선택한 로케이션으로 일정 생성 →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL B: 구간 이동수단 변경                                             -->
+  <!-- ===================================================================== -->
+  <div id="transitModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-[#E5E0D5] shadow-modal w-full max-w-md overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-[#F3F0EA] flex items-start justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-[#18181B]">구간 이동수단 변경</h3>
+          <p class="text-xs text-stone-500 mt-0.5">(아라시야마 → 기온 시라카와)</p>
+        </div>
+        <button type="button" onclick="closeModal('transitModal')" class="text-stone-400 hover:text-stone-700 text-lg leading-none p-1">✕</button>
+      </div>
+
+      <!-- Options -->
+      <div class="p-6 space-y-2.5" id="transitOptionsList">
+        <!-- Option 1 -->
+        <button type="button" onclick="selectTransitOption(0)" data-idx="0" class="transit-opt w-full text-left p-4 rounded-xl border-2 border-blue-200 bg-blue-50/60 flex items-center justify-between gap-3 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🚃🚶</span>
+            <span class="text-xs sm:text-sm font-bold text-[#18181B]">란덴 전철 + 도보 · 24분 (5.2km)</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs sm:text-sm font-bold text-[#18181B]">₩4,400</span>
+            <span class="check-dot w-5 h-5 rounded-full bg-[#1D4ED8] text-white text-[11px] flex items-center justify-center">✓</span>
+          </div>
+        </button>
+
+        <!-- Option 2 -->
+        <button type="button" onclick="selectTransitOption(1)" data-idx="1" class="transit-opt w-full text-left p-4 rounded-xl border border-[#E5E0D5] hover:border-stone-300 bg-white flex items-center justify-between gap-3 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🚕</span>
+            <span class="text-xs sm:text-sm font-bold text-[#18181B]">택시 / 전용 차량 · 14분 (5.4km)</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs sm:text-sm font-semibold text-stone-600">약 ₩18,500</span>
+            <span class="check-dot hidden w-5 h-5 rounded-full bg-[#1D4ED8] text-white text-[11px] items-center justify-center">✓</span>
+          </div>
+        </button>
+
+        <!-- Option 3 -->
+        <button type="button" onclick="selectTransitOption(2)" data-idx="2" class="transit-opt w-full text-left p-4 rounded-xl border border-[#E5E0D5] hover:border-stone-300 bg-white flex items-center justify-between gap-3 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🚶</span>
+            <span class="text-xs sm:text-sm font-bold text-[#18181B]">가쓰라강변 도보 산책 · 58분 (4.6km)</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs sm:text-sm font-semibold text-stone-600">무료</span>
+            <span class="check-dot hidden w-5 h-5 rounded-full bg-[#1D4ED8] text-white text-[11px] items-center justify-center">✓</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 pb-6 pt-1 text-center">
+        <button type="button" onclick="applyTransitSelection()" class="w-full py-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold shadow-sm transition">
+          변경 적용하기
+        </button>
+        <p class="text-[11px] text-stone-500 mt-2.5">교토 실시간 교통 정보 반영 · Day 1 소요 시간 재계산</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL C: 아라시야마 오코치 산장 프라이빗 다도 체험 예약 및 결제          -->
+  <!-- ===================================================================== -->
+  <div id="teaBookingModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-[#E5E0D5] shadow-modal w-full max-w-lg overflow-hidden my-auto">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-[#F3F0EA] flex items-start justify-between">
+        <div class="flex items-start gap-2.5">
+          <span class="text-rose-500 text-xl mt-0.5">🎟️</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-[#18181B]">아라시야마 오코치 산장 프라이빗 다도 체험</h3>
+            <p class="text-xs text-stone-500">예약 진행 및 결제 (Booking Detail &amp; Checkout)</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('teaBookingModal')" class="text-stone-400 hover:text-stone-700 text-lg leading-none p-1">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+        <!-- Reservation Summary Box -->
+        <div class="rounded-xl bg-[#F3F0EA] border border-[#E5E0D5] p-4 space-y-1.5">
+          <p class="text-stone-700">📅 <strong class="text-[#18181B]">일시:</strong> 2026년 10월 12일(월) 11:00 — 12:30 (1회차)</p>
+          <p class="text-stone-700">👥 <strong class="text-[#18181B]">인원:</strong> 성인 2명 · 프라이빗 다실 차회 및 정원 도슨트 투어</p>
+          <p class="text-stone-700">🎬 <strong class="text-[#18181B]">관련 로케이션:</strong> 영화 &lt;게이샤의 추억 (2005)&gt; 촬영지</p>
+          <div class="pt-1">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold text-[11px]">
+              ✓ 예약 가능 (잔여 2슬롯)
+            </span>
+          </div>
+        </div>
+
+        <!-- Form Fields -->
+        <div class="space-y-3">
+          <div>
+            <label class="block font-bold text-[#18181B] mb-1">대표 예약자명</label>
+            <input type="text" id="bookerNameInput" value="홍길동" class="w-full rounded-lg border border-[#DFDBD2] px-3 py-2 text-xs sm:text-sm text-[#18181B] focus:border-[#1D4ED8] outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#18181B] mb-1">연락처</label>
+            <input type="text" id="bookerPhoneInput" value="+82 10-1234-5678" class="w-full rounded-lg border border-[#DFDBD2] px-3 py-2 text-xs sm:text-sm text-[#18181B] focus:border-[#1D4ED8] outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#18181B] mb-1">이메일 주소</label>
+            <input type="email" id="bookerEmailInput" value="hong@cinetrip.com" class="w-full rounded-lg border border-[#DFDBD2] px-3 py-2 text-xs sm:text-sm text-[#18181B] focus:border-[#1D4ED8] outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#18181B] mb-1">요청 사항 (옵션)</label>
+            <input type="text" id="bookerRequestInput" value="영화 촬영 스팟이 잘 보이는 다실 창가 좌석 배정 요청드립니다." class="w-full rounded-lg border border-[#DFDBD2] px-3 py-2 text-xs sm:text-sm text-[#18181B] focus:border-[#1D4ED8] outline-none" />
+          </div>
+        </div>
+
+        <!-- Payment Method Tabs -->
+        <div>
+          <div class="grid grid-cols-3 rounded-lg border border-[#DFDBD2] overflow-hidden mb-2.5" id="paymentMethodTabs">
+            <button type="button" onclick="selectPaymentTab(this)" class="pay-tab py-2 font-semibold bg-[#1D4ED8] text-white transition">신용/체크카드 결제</button>
+            <button type="button" onclick="selectPaymentTab(this)" class="pay-tab py-2 font-medium bg-white text-stone-700 hover:bg-stone-50 border-l border-[#DFDBD2] transition">간편결제</button>
+            <button type="button" onclick="selectPaymentTab(this)" class="pay-tab py-2 font-medium bg-white text-stone-700 hover:bg-stone-50 border-l border-[#DFDBD2] transition">현지 직접 지불 요청</button>
+          </div>
+
+          <!-- Saved Mastercard Box -->
+          <div class="rounded-xl border border-[#DFDBD2] px-3.5 py-2.5 flex items-center justify-between bg-[#FAF8F5]">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center">
+                <span class="w-4 h-4 rounded-full bg-rose-600 inline-block"></span>
+                <span class="w-4 h-4 rounded-full bg-amber-400 -ml-1.5 inline-block opacity-90"></span>
+              </span>
+              <span class="font-semibold text-[#18181B]">**** **** **** 4820</span>
+            </div>
+            <span class="text-stone-500">유효기간: 08/28</span>
+          </div>
+        </div>
+
+        <!-- Price Breakdown Box -->
+        <div class="rounded-xl bg-[#FAF8F5] border border-[#E5E0D5] p-3.5 space-y-1.5">
+          <div class="flex justify-between text-stone-600">
+            <span>체험 요금 (성인 2명)</span>
+            <span class="font-semibold text-[#18181B]">₩90,000</span>
+          </div>
+          <div class="flex justify-between text-stone-600 pb-2 border-b border-[#E5E0D5]">
+            <span>서비스 수수료</span>
+            <span>₩0</span>
+          </div>
+          <div class="flex justify-between items-center pt-1 text-sm font-bold text-[#18181B]">
+            <span>총 결제 금액</span>
+            <span>₩90,000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 bg-[#FAF8F5] border-t border-[#E5E0D5] flex items-center justify-between">
+        <button type="button" onclick="closeModal('teaBookingModal')" class="px-4 py-2 rounded-lg bg-white border border-[#DFDBD2] text-xs font-semibold text-stone-700 hover:bg-stone-50">취소</button>
+        <button type="button" onclick="confirmTeaBooking()" class="px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm transition">
+          결제 및 예약 확정하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL D: 대안 비교 · 추천 교체 옵션                                      -->
+  <!-- ===================================================================== -->
+  <div id="altCompareModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-[#E5E0D5] shadow-modal w-full max-w-lg overflow-hidden my-auto">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-[#F3F0EA] flex items-center justify-between">
+        <h3 class="text-lg font-bold text-[#18181B]">대안 비교 · 추천 교체 옵션</h3>
+        <button type="button" onclick="closeModal('altCompareModal')" class="text-stone-400 hover:text-stone-700 text-lg leading-none p-1">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <!-- Sort Pills -->
+        <div class="flex items-center gap-2" id="altSortPills">
+          <button type="button" onclick="sortAlternatives(this, 'rec')" class="alt-sort px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#18181B] text-white">추천순</button>
+          <button type="button" onclick="sortAlternatives(this, 'price')" class="alt-sort px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FAF8F5] text-stone-700 border border-[#E5E0D5]">최저가순</button>
+          <button type="button" onclick="sortAlternatives(this, 'dist')" class="alt-sort px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FAF8F5] text-stone-700 border border-[#E5E0D5]">동선 최단거리순</button>
+        </div>
+
+        <!-- Current Selection Banner -->
+        <div class="rounded-xl bg-[#F3F0EA] border border-[#E5E0D5] p-3.5">
+          <p id="currentHotelBannerTitle" class="text-xs sm:text-sm font-bold text-[#18181B]">
+            현재 선택 항목: 교토 시라카와 마치야 부티크 료칸 · ₩820,000
+          </p>
+          <p id="currentHotelBannerSub" class="text-xs text-stone-500 mt-0.5">
+            10/12 - 10/15 · 가이세키 석식 · 정원 뷰 객실 요청
+          </p>
+        </div>
+
+        <!-- Alternative Cards Container -->
+        <div id="alternativeCardsContainer" class="space-y-3.5">
+          <!-- Alt Option 1 -->
+          <div class="rounded-xl border border-[#E5E0D5] p-4 space-y-3 bg-white">
+            <div class="flex gap-3.5">
+              <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=320&q=80" onerror="this.src='https://placehold.co/160x160/4a3a28/ffffff?text=Gion+Ryokan'" alt="교토 기온 에이칸도 한옥형 전통 료칸" class="w-24 h-24 rounded-xl object-cover shrink-0" />
+              <div>
+                <h4 class="text-sm font-bold text-[#18181B]">교토 기온 에이칸도 한옥형 전통 료칸</h4>
+                <div class="flex items-center gap-2 my-1">
+                  <span class="text-sm font-bold text-[#18181B]">₩740,000</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">-₩80,000</span>
+                </div>
+                <p class="text-xs text-stone-600">동선 차이: 도보 4분 추가</p>
+                <p class="text-xs text-stone-700 mt-0.5">⭐ 4.8 (리뷰 340개)</p>
+              </div>
+            </div>
+            <button type="button" onclick="swapHotelOption('교토 기온 에이칸도 한옥형 전통 료칸 (3박)', 740000, '10/12 - 10/15 · 기온 도보 4분 거리 · 조식 포함')" class="w-full py-2.5 rounded-xl bg-white hover:bg-[#FAF8F5] text-[#18181B] text-xs font-bold border border-[#DFDBD2] transition">
+              이 옵션으로 교체
+            </button>
+          </div>
+
+          <!-- Alt Option 2 -->
+          <div class="rounded-xl border border-[#E5E0D5] p-4 space-y-3 bg-white">
+            <div class="flex gap-3.5">
+              <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=320&q=80" onerror="this.src='https://placehold.co/160x160/2b4238/ffffff?text=Riverview+Hotel'" alt="아라시야마 가쓰라가와 리버뷰 부티크 호텔" class="w-24 h-24 rounded-xl object-cover shrink-0" />
+              <div>
+                <h4 class="text-sm font-bold text-[#18181B]">아라시야마 가쓰라가와 리버뷰 부티크 호텔</h4>
+                <div class="flex items-center gap-2 my-1">
+                  <span class="text-sm font-bold text-[#18181B]">₩890,000</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-600">+₩70,000</span>
+                </div>
+                <p class="text-xs text-stone-600">동선 차이: 아라시야마 스팟 도보 2분</p>
+                <p class="text-xs text-stone-700 mt-0.5">⭐ 4.9 (리뷰 185개)</p>
+              </div>
+            </div>
+            <button type="button" onclick="swapHotelOption('아라시야마 가쓰라가와 리버뷰 부티크 호텔 (3박)', 890000, '10/12 - 10/15 · 아라시야마 스팟 도보 2분 · 리버뷰')" class="w-full py-2.5 rounded-xl bg-white hover:bg-[#FAF8F5] text-[#18181B] text-xs font-bold border border-[#DFDBD2] transition">
+              이 옵션으로 교체
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-stone-500 pt-1">대안 선택 시 일자의 이동 소요 시간이 자동으로 재계산됩니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL E: 업체 예약 요청서 및 메시지 편집                                 -->
+  <!-- ===================================================================== -->
+  <div id="vendorEditorModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-[#E5E0D5] shadow-modal w-full max-w-2xl overflow-hidden my-auto">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-[#F3F0EA] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <span class="text-[#1D4ED8] text-xl mt-0.5">✉️</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-[#18181B]">업체 예약 요청서 및 메시지 편집</h3>
+            <p class="text-xs text-stone-500">다국어 자동 변환 및 일정표 문서 첨부 발송</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="inline-flex items-center bg-[#F3F0EA] p-1 rounded-full border border-[#E5E0D5]" id="modalLangSwitcher">
+            <button type="button" onclick="switchEditorModalLanguage('ko', this)" class="m-lang px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#18181B] text-white">한국어</button>
+            <button type="button" onclick="switchEditorModalLanguage('ja', this)" class="m-lang px-2.5 py-0.5 rounded-full text-xs font-medium text-stone-600">日本語</button>
+            <button type="button" onclick="switchEditorModalLanguage('en', this)" class="m-lang px-2.5 py-0.5 rounded-full text-xs font-medium text-stone-600">English</button>
+          </div>
+          <button type="button" onclick="closeModal('vendorEditorModal')" class="text-stone-400 hover:text-stone-700 text-lg leading-none p-1">✕</button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto">
+        <!-- Recipients -->
+        <div>
+          <p class="font-bold text-[#18181B] mb-2">수신 업체 (3곳 선택됨)</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="toggleRecipientChip(this)" class="px-3 py-1 rounded-lg bg-blue-50 text-[#1D4ED8] border border-blue-200 font-semibold">✓ 오코치 산장 다실</button>
+            <button type="button" onclick="toggleRecipientChip(this)" class="px-3 py-1 rounded-lg bg-blue-50 text-[#1D4ED8] border border-blue-200 font-semibold">✓ 교토 마치야 료칸</button>
+            <button type="button" onclick="toggleRecipientChip(this)" class="px-3 py-1 rounded-lg bg-blue-50 text-[#1D4ED8] border border-blue-200 font-semibold">✓ 현지 픽업 리무진</button>
+          </div>
+        </div>
+
+        <!-- Subject -->
+        <div>
+          <label class="block font-bold text-[#18181B] mb-1.5">이메일/메시지 제목</label>
+          <input type="text" id="editorSubjectInput" value="CineTrip Studio - 영화 로케이션 투어 예약 및 방문 요청 건 (10월 12일, 2명)" class="w-full rounded-xl border border-[#DFDBD2] px-3.5 py-2.5 text-xs sm:text-sm text-[#18181B] focus:border-[#1D4ED8] outline-none" />
+        </div>
+
+        <!-- Rich Text Editor Box -->
+        <div class="rounded-xl border border-[#DFDBD2] overflow-hidden">
+          <!-- Toolbar -->
+          <div class="bg-[#FAF8F5] px-3 py-2 border-b border-[#E5E0D5] flex flex-wrap items-center gap-2">
+            <span class="font-bold px-2 py-0.5 text-stone-700">B</span>
+            <span class="italic font-serif px-2 py-0.5 text-stone-700 border-r border-stone-300 pr-3">I</span>
+            <button type="button" onclick="insertTemplateToken(' [2026년 10월 12일(월)] ')" class="px-2.5 py-1 rounded-md bg-white border border-[#DFDBD2] hover:border-[#1D4ED8] text-[11px] font-medium">+ 일정 날짜</button>
+            <button type="button" onclick="insertTemplateToken(' [성인 총 2명] ')" class="px-2.5 py-1 rounded-md bg-white border border-[#DFDBD2] hover:border-[#1D4ED8] text-[11px] font-medium">+ 인원</button>
+            <button type="button" onclick="insertTemplateToken(' [예약자: 홍길동] ')" class="px-2.5 py-1 rounded-md bg-white border border-[#DFDBD2] hover:border-[#1D4ED8] text-[11px] font-medium">+ 예약자명</button>
+          </div>
+
+          <textarea id="editorBodyTextarea" rows="8" class="w-full p-4 text-xs sm:text-[13px] text-[#18181B] leading-relaxed outline-none resize-none">안녕하세요, CineTrip Studio 예약 및 컨시어지 팀입니다.
+귀사의 영화 로케이션 촬영지 연계 프로그램을 아래 일정으로 예약 요청드립니다.
+
+[요청 내역]
+- 예약자: 홍길동 외 1명 (성인 총 2명)
+- 일시: 2026년 10월 12일(월) 11:00 (체험 시간: 약 90분)
+- 요청 내용: 프라이빗 다도 체험 및 영화 &lt;게이샤의 추억&gt; 촬영 정원 도슨트 투어
+- 특이 사항: 영화 촬영 스팟 관람 및 사진 촬영 동선 포함 희망
+
+첨부된 영화 로케이션 여행 일정표(CineTrip_Kyoto_Itinerary.pdf)를 참고하시어, 예약 확정 가능 여부 회신 부탁드립니다. 감사합니다.</textarea>
+        </div>
+
+        <!-- PDF Attachment Strip -->
+        <div class="rounded-xl bg-[#FAF8F5] border border-[#E5E0D5] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span>📎</span>
+            <span class="font-semibold text-[#18181B]">CineTrip_Kyoto_Itinerary_3N4D.pdf</span>
+            <span class="text-stone-400">(2.4 MB)</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-semibold">✓ 일정표 자동 생성됨</span>
+          </div>
+          <button type="button" onclick="showToast('CineTrip_Kyoto_Itinerary_3N4D.pdf (4페이지 분량) 미리보기가 준비되었습니다.')" class="font-semibold text-[#1D4ED8] hover:underline">
+            PDF 미리보기
+          </button>
+        </div>
+
+        <!-- Delivery Checkboxes -->
+        <div class="flex flex-wrap items-center gap-4 pt-1">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-[#18181B]">
+            <input type="checkbox" checked class="accent-[#1D4ED8] w-4 h-4" />
+            <span>이메일(Email) 발송</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-[#18181B]">
+            <input type="checkbox" checked class="accent-[#1D4ED8] w-4 h-4" />
+            <span>SMS / LINE 메시지 동시 발송</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-[#18181B]">
+            <input type="checkbox" checked class="accent-[#1D4ED8] w-4 h-4" />
+            <span>일정표 PDF 첨부</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 bg-[#FAF8F5] border-t border-[#E5E0D5] flex flex-wrap items-center justify-end gap-2.5">
+        <button type="button" onclick="resetEditorModalTemplate()" class="px-4 py-2 rounded-lg bg-white border border-[#DFDBD2] text-xs font-semibold text-stone-700 hover:bg-stone-50">
+          초기 템플릿으로 되돌리기
+        </button>
+        <button type="button" onclick="saveAndDispatchEditorModal()" class="px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm transition">
+          저장 후 일괄 발송하기 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // ---------- GLOBAL STATE ----------
+    const appState = {
+      currentStep: 1,
+      step2SubView: 'timeline', // 'timeline' | 'map' | 'viewer'
+      selectedMood: 0,
+      selectedDuration: '3박 4일',
+      selectedTransitIdx: 0,
+      teaBooked: false,
+      hotelName: '교토 시라카와 마치야 부티크 료칸 (3박)',
+      hotelPrice: 820000,
+      active360SpotIdx: 0,
+      zoom360Level: 1.05,
+      panX: 0,
+      panY: 0,
+      mapZoomLevel: 1,
+    };
+
+    // Curated Mood Presets Data
+    const moodPresets = [
+      {
+        title: '비 오는 교토 골목의 서정',
+        prompt: '비 오는 날 교토 골목 감성의 조용한 영화 촬영지 위주로 조용히 걷고 싶어요. 프라이빗 다도 체험과 전통 료칸 숙박도 포함해 주세요.',
+        filename: 'kyoto_bamboo_rain_still.jpg',
+        matchScore: 'Match 94%',
+        location: '아라시야마 대나무 숲길 (사거리 북측) - 영화 <게이샤의 추억> 촬영 로케이션',
+        thumb: 'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=320&q=80',
+        tripSummary: '3박 4일 · 교토 로케이션'
+      },
+      {
+        title: '자정의 센강과 빈티지 서점',
+        prompt: '비 내리는 자정의 파리 센강변과 셰익스피어 앤 컴퍼니 서점, 몽마르트르 골목을 클래식 영화 주인공처럼 거닐고 싶어요.',
+        filename: 'paris_seine_midnight_still.jpg',
+        matchScore: 'Match 92%',
+        location: '셰익스피어 앤 컴퍼니 & 센강 좌안 - 영화 <미드나잇 인 파리> 촬영 로케이션',
+        thumb: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=320&q=80',
+        tripSummary: '3박 4일 · 파리 로케이션'
+      },
+      {
+        title: '해안 열차와 여름의 햇살',
+        prompt: '에노덴 해안 열차가 지나가는 가마쿠라 건널목과 바다 마을 목조 카페에서 잔잔한 여름 영화를 느끼는 여행을 원해요.',
+        filename: 'kamakura_coast_train_still.jpg',
+        matchScore: 'Match 95%',
+        location: '가마쿠라고코마에 해안 건널목 - 영화 <바닷마을 다이어리> 감성 로케이션',
+        thumb: 'https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?auto=format&fit=crop&w=320&q=80',
+        tripSummary: '3박 4일 · 가마쿠라 로케이션'
+      }
+    ];
+
+    // Itinerary Days Data
+    const itineraryDays = {
+      1: {
+        stats: '총 이동 42분 · 4.8km',
+        spot1: {
+          title: '아라시야마 대나무 숲길 & 오코치 산장 다실',
+          time: '🕒 10:00 — 11:30',
+          badge1: '예약필수',
+          badge2: '프라이빗 다도 포함',
+          note: "비 오는 오전 시간대 대나무 잎에 맺히는 빗소리와 안개 낀 돌담길이 영화 속 장면을 그대로 재현합니다.",
+          aspect: '2.39:1 Anamorphic',
+          match: '씬 매칭률 94%',
+          movieEn: 'Memoirs of a Geisha — Bamboo Grove',
+          img: 'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=800&q=80',
+          priceText: '예상 체험비 ₩90,000 (2인)'
+        },
+        spot2: {
+          title: '기온 시라카와 강변 목조 골목 & 다쓰미바시 다리',
+          time: '🕒 13:30 — 15:30',
+          badge1: '무료 야외 로케이션',
+          note: "버드나무 아래 붉은 격자무늬 마치야 건물과 젖은 석판길이 어우러지는 대표 회상 씬 촬영지입니다.",
+          aspect: 'Evening Scene',
+          match: '씬 매칭률 89%',
+          movieEn: 'Memories of Tomorrow — Shirakawa Canal',
+          img: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80'
+        }
+      },
+      2: {
+        stats: '총 이동 35분 · 3.6km',
+        spot1: {
+          title: '히가시야마 니넨자카 · 산넨자카 새벽 석판길',
+          time: '🕒 08:30 — 10:30',
+          badge1: '추천 시간대',
+          badge2: '인파 최소 스팟',
+          note: "이른 아침 물안개가 깔린 전통 목조 상점가 골목에서 고요한 시대극 미장센을 담을 수 있습니다.",
+          aspect: '2.39:1 Anamorphic',
+          match: '씬 매칭률 91%',
+          movieEn: 'Rurouni Kenshin — Higashiyama Slope',
+          img: 'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=800&q=80',
+          priceText: '가이드 워킹 ₩45,000 (2인)'
+        },
+        spot2: {
+          title: '난젠지 수로각 (붉은 벽돌 아치 수로)',
+          time: '🕒 14:00 — 16:00',
+          badge1: '무료 야외 로케이션',
+          note: "이끼 낀 붉은 벽돌 아치 사이로 빛이 스며드는 현대 일본 청춘 영화의 상징적인 로케이션입니다.",
+          aspect: '35mm Film Look',
+          match: '씬 매칭률 87%',
+          movieEn: 'Kyoto Elegy — Nanzen-ji Aqueduct',
+          img: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80'
+        }
+      },
+      3: {
+        stats: '총 이동 50분 · 8.4km',
+        spot1: {
+          title: '후시미 이나리 신사 천본 도리이 & 대나무 오솔길',
+          time: '🕒 09:30 — 11:30',
+          badge1: '사전 예약 권장',
+          badge2: '오디오 도슨트',
+          note: "붉은 도리이 터널 사이로 쏟아지는 빛줄기가 극적인 대비를 이루는 명장면 촬영지입니다.",
+          aspect: '2.39:1 Anamorphic',
+          match: '씬 매칭률 96%',
+          movieEn: 'Memoirs of a Geisha — Thousand Torii',
+          img: 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?auto=format&fit=crop&w=800&q=80',
+          priceText: '프라이빗 투어 ₩70,000 (2인)'
+        },
+        spot2: {
+          title: '우지강 붉은 다리 & 말차 티하우스 본점',
+          time: '🕒 14:00 — 16:30',
+          badge1: '티 테이스팅 포함',
+          note: "강물 소리와 함께 교토 최고급 우지 말차와 화과자를 음미하는 오후 휴식 코스입니다.",
+          aspect: 'Afternoon Light',
+          match: '씬 매칭률 85%',
+          movieEn: 'The Tale of Genji — Uji Riverbank',
+          img: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80'
+        }
+      },
+      4: {
+        stats: '총 이동 25분 · 2.1km',
+        spot1: {
+          title: '교토 마치야 료칸 정원 조식 & 체크아웃',
+          time: '🕒 09:00 — 11:00',
+          badge1: '숙박 포함',
+          badge2: '정원 뷰 다실',
+          note: "체크아웃 전 료칸 내 이끼 정원에서 마지막 영화 스틸컷 기념 촬영을 진행합니다.",
+          aspect: '16:9 Cinema',
+          match: '씬 매칭률 90%',
+          movieEn: 'Kyoto Machiya Courtyard',
+          img: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80',
+          priceText: '숙박 패키지 포함'
+        },
+        spot2: {
+          title: '교토역 스카이웨이 & 하루카 특급열차 귀국',
+          time: '🕒 13:00 — 15:00',
+          badge1: '교통패스 확정',
+          note: "유리 돔 천장 위로 교토 타워가 비치는 미래적 건축 공간에서 여정을 마무리합니다.",
+          aspect: 'Wide Angle',
+          match: '씬 매칭률 84%',
+          movieEn: 'Kyoto Station Skyway',
+          img: 'https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?auto=format&fit=crop&w=800&q=80'
+        }
+      }
+    };
+
+    // 360° Virtual Viewer Spots Data (5 Filmstrip Spots)
+    const viewer360Spots = [
+      {
+        shortTitle: '아라시야마 대나무숲 (현재)',
+        title: '아라시야마 대나무 숲길 (사거리 북측)',
+        match: '씬 매칭률 94%',
+        desc: '영화 속 사유리가 인력거를 타고 지나가던 교토의 대표적인 로케이션. 빗소리와 대나무 숲의 고요한 울림이 특징.',
+        duration: '🕒 관람 소요 시간: 약 30~40분',
+        bestTime: '🕒 추천 방문 시간: 10:00 — 11:30 (안개 낀 오전)',
+        overlayCaption: '영화 <게이샤의 추억 (2005)> 00:42:18 씬 오버레이',
+        quote: '"Every step in the rain echoes the scene."',
+        quoteSource: '— Memoirs of a Geisha (2005)',
+        baseImg: 'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=1800&q=85',
+        overlayImg: 'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1200&q=80',
+        thumb: 'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=320&q=80'
+      },
+      {
+        shortTitle: '오코치 산장 다실',
+        title: '오코치 산장 프라이빗 다실 &amp; 이끼 정원',
+        match: '씬 매칭률 91%',
+        desc: '대나무 숲길 정상에 자리한 전통 차실. 다다미 창 너머로 교토 시내와 아라시야마 산세가 한폭의 스크린처럼 펼쳐집니다.',
+        duration: '🕒 관람 소요 시간: 약 90분 (다도 체험 포함)',
+        bestTime: '🕒 추천 방문 시간: 11:00 — 12:30 (1회차 프라이빗)',
+        overlayCaption: '영화 <게이샤의 추억 (2005)> 01:08:44 다실 씬 오버레이',
+        quote: '"Stillness holds the memory of every season."',
+        quoteSource: '— Okochi Sanso Tea Pavilion',
+        baseImg: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1800&q=85',
+        overlayImg: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1200&q=80',
+        thumb: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=320&q=80'
+      },
+      {
+        shortTitle: '기온 시라카와 골목',
+        title: '기온 시라카와 강변 목조 골목',
+        match: '씬 매칭률 89%',
+        desc: '버드나무 가지가 수면 위로 드리워진 기온의 핵심 촬영지. 해질녘 붉은 등불이 켜질 때 가장 영화적인 색감을 보여줍니다.',
+        duration: '🕒 관람 소요 시간: 약 45분',
+        bestTime: '🕒 추천 방문 시간: 16:30 — 18:00 (매직아워)',
+        overlayCaption: '영화 <내일의 기억 (2006)> 00:54:12 회상 씬 오버레이',
+        quote: '"Along the willow canal, time walks beside us."',
+        quoteSource: '— Memories of Tomorrow (2006)',
+        baseImg: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1800&q=85',
+        overlayImg: 'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1200&q=80',
+        thumb: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=320&q=80'
+      },
+      {
+        shortTitle: '다쓰미바시 다리',
+        title: '기온 다쓰미바시 목조 다리 스팟',
+        match: '씬 매칭률 87%',
+        desc: '시라카와 강과 벚나무·단풍나무가 교차하는 작은 목조 다리. 주인공들이 우산을 쓰고 마주치는 클로즈업 앵글 포인트입니다.',
+        duration: '🕒 관람 소요 시간: 약 20분',
+        bestTime: '🕒 추천 방문 시간: 15:30 — 17:00',
+        overlayCaption: '영화 <내일의 기억 (2006)> 01:12:05 다리 씬 오버레이',
+        quote: '"Two umbrellas paused above the quiet stream."',
+        quoteSource: '— Tatsumi Bridge Location Note',
+        baseImg: 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?auto=format&fit=crop&w=1800&q=85',
+        overlayImg: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=80',
+        thumb: 'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?auto=format&fit=crop&w=320&q=80'
+      },
+      {
+        shortTitle: '교토 마치야 료칸 정원',
+        title: '교토 시라카와 마치야 료칸 중정',
+        match: '씬 매칭률 92%',
+        desc: '100년 된 목조 가옥을 복원한 프라이빗 부티크 료칸의 안뜰. 비 오는 밤 처마 끝 빗방울과 툇마루 조명이 고즈넉한 여운을 남깁니다.',
+        duration: '🕒 관람 소요 시간: 숙박 투숙객 전용',
+        bestTime: '🕒 추천 방문 시간: 19:00 — 21:00 (야간 조명)',
+        overlayCaption: '영화 <교토 야상곡> 01:35:10 중정 씬 오버레이',
+        quote: '"Raindrops on cedar eaves write the final frame."',
+        quoteSource: '— Kyoto Machiya Courtyard',
+        baseImg: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1800&q=85',
+        overlayImg: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80',
+        thumb: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=320&q=80'
+      }
+    ];
+
+    // Transit Options Data
+    const transitModes = [
+      {
+        label: '구간 이동: 란덴 전철 + 도보 · 24분 (5.2km) · 예상 교통비 ₩4,400',
+        btnText: '이동수단: 대중교통 (24분)',
+        mapLabel: '란덴 전철 + 도보 · 24분 (5.2km)',
+        mapCost: '₩4,400',
+        totalStats: '총 이동 42분 · 4.8km'
+      },
+      {
+        label: '구간 이동: 택시 / 전용 차량 · 14분 (5.4km) · 예상 교통비 약 ₩18,500',
+        btnText: '이동수단: 전용 차량 (14분)',
+        mapLabel: '택시 / 전용 차량 · 14분 (5.4km)',
+        mapCost: '약 ₩18,500',
+        totalStats: '총 이동 32분 · 5.0km'
+      },
+      {
+        label: '구간 이동: 가쓰라강변 도보 산책 · 58분 (4.6km) · 예상 교통비 무료',
+        btnText: '이동수단: 도보 산책 (58분)',
+        mapLabel: '가쓰라강변 도보 산책 · 58분 (4.6km)',
+        mapCost: '무료',
+        totalStats: '총 이동 76분 · 4.6km'
+      }
+    ];
+
+    // Vendor Message Templates (Korean, Japanese, English)
+    const dispatchTemplates = {
+      ko: `안녕하세요, CineTrip Studio 예약 담당팀입니다.
+아래 일정으로 성인 2명 프라이빗 다도 체험 및 정원 투어 예약을 요청드립니다.
+
+- 희망 일시: 2026년 10월 12일(월) 11:00
+- 인원 및 옵션: 성인 2명 (영화 로케이션 촬영 스팟 안내 포함)
+- 첨부 문서: CineTrip_Kyoto_Itinerary_3N4D.pdf
+
+예약 가능 여부 회신 부탁드립니다.
+감사합니다.`,
+      ja: `お世話になっております。CineTrip Studio 予約コンシェルジュ担当でございます。
+下記の日程にて、大人2名様のプライベート茶道体験および庭園ツアーの予約をお願い申し上げます。
+
+- ご希望日時：2026年10月12日（月）11:00
+- 人数・プラン：大人2名様（映画ロケ地スポット案内を含む）
+- 添付資料：CineTrip_Kyoto_Itinerary_3N4D.pdf
+
+予約可否につきましてご返信いただけますと幸いです。
+何卒よろしくお願い申し上げます。`,
+      en: `Hello, this is the CineTrip Studio Booking & Concierge Team.
+We would like to request a reservation for a Private Tea Ceremony & Garden Docent Tour for 2 adults as detailed below:
+
+- Preferred Date & Time: Monday, October 12, 2026 at 11:00 AM
+- Guests & Option: 2 Adults (Including Film Location Guided Walk)
+- Attached Document: CineTrip_Kyoto_Itinerary_3N4D.pdf
+
+Please let us know availability at your earliest convenience.
+Best regards.`
+    };
+
+    // ---------- NAVIGATION & VIEW SWITCHING ----------
+    function navigateToStep(stepNum, subView = 'timeline') {
+      appState.currentStep = stepNum;
+
+      // Hide all main sections
+      document.getElementById('step1Section').classList.add('hidden');
+      document.getElementById('step2Section').classList.add('hidden');
+      document.getElementById('step3Section').classList.add('hidden');
+
+      // Reset Stepper Pills
+      [1, 2, 3].forEach(idx => {
+        const pill = document.getElementById(`stepPill${idx}`);
+        const mob = document.getElementById(`mobStep${idx}`);
+        if (idx === stepNum) {
+          pill.className = 'step-pill px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-[#18181B] text-white shadow-sm';
+          mob.className = 'font-bold text-[#18181B] py-1';
+        } else {
+          pill.className = 'step-pill px-4 py-1.5 rounded-full text-xs font-medium text-stone-600 hover:text-stone-900 transition-all';
+          mob.className = 'text-stone-500 py-1';
+        }
+      });
+
+      if (stepNum === 1) {
+        setHeaderTheme('light');
+        document.getElementById('step1Section').classList.remove('hidden');
+      } else if (stepNum === 2) {
+        document.getElementById('step2Section').classList.remove('hidden');
+        document.getElementById('step2Section').classList.add('flex');
+        switchStep2SubView(subView);
+      } else if (stepNum === 3) {
+        setHeaderTheme('light');
+        document.getElementById('step3Section').classList.remove('hidden');
+        recalculateBookingSummary();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchStep2SubView(subView) {
+      appState.step2SubView = subView;
+
+      document.getElementById('step2TimelineView').classList.add('hidden');
+      document.getElementById('step2MapView').classList.add('hidden');
+      document.getElementById('step2ViewerView').classList.add('hidden');
+
+      if (subView === 'timeline') {
+        setHeaderTheme('light');
+        document.getElementById('step2TimelineView').classList.remove('hidden');
+      } else if (subView === 'map') {
+        setHeaderTheme('light');
+        document.getElementById('step2MapView').classList.remove('hidden');
+      } else if (subView === 'viewer') {
+        setHeaderTheme('dark');
+        document.getElementById('step2ViewerView').classList.remove('hidden');
+        document.getElementById('step2ViewerView').classList.add('flex');
+        render360ViewerSpot(appState.active360SpotIdx);
+      }
+    }
+
+    function setHeaderTheme(theme) {
+      const header = document.getElementById('globalHeader');
+      const brandTitle = document.getElementById('brandTitle');
+      const brandIconBox = document.getElementById('brandIconBox');
+      const editorialBadge = document.getElementById('editorialBadge');
+      const subBreadcrumb = document.getElementById('subBreadcrumb');
+      const mainStepperNav = document.getElementById('mainStepperNav');
+      const viewerTopSwitcher = document.getElementById('viewerTopSwitcher');
+      const headerRightDefault = document.getElementById('headerRightDefault');
+      const headerRightViewer = document.getElementById('headerRightViewer');
+
+      if (theme === 'dark') {
+        header.className = 'sticky top-0 z-40 bg-[#0B1120]/95 backdrop-blur-md border-b border-slate-800 transition-colors duration-300';
+        brandTitle.className = 'font-bold text-[17px] tracking-tight text-white';
+        brandIconBox.className = 'w-8 h-8 rounded-lg bg-white text-[#0B1120] flex items-center justify-center shadow-sm';
+        editorialBadge.classList.add('hidden');
+        subBreadcrumb.classList.remove('hidden');
+        mainStepperNav.classList.add('hidden');
+        mainStepperNav.classList.remove('md:flex');
+        viewerTopSwitcher.classList.remove('hidden');
+        viewerTopSwitcher.classList.add('flex');
+        headerRightDefault.classList.add('hidden');
+        headerRightViewer.classList.remove('hidden');
+        headerRightViewer.classList.add('flex');
+      } else {
+        header.className = 'sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E6E2DA] transition-colors duration-300';
+        brandTitle.className = 'font-bold text-[17px] tracking-tight text-[#18181B]';
+        brandIconBox.className = 'w-8 h-8 rounded-lg bg-[#18181B] text-white flex items-center justify-center shadow-sm';
+        editorialBadge.classList.remove('hidden');
+        subBreadcrumb.classList.add('hidden');
+        mainStepperNav.classList.add('md:flex');
+        viewerTopSwitcher.classList.add('hidden');
+        viewerTopSwitcher.classList.remove('flex');
+        headerRightDefault.classList.remove('hidden');
+        headerRightViewer.classList.add('hidden');
+        headerRightViewer.classList.remove('flex');
+      }
+    }
+
+    // ---------- STEP 01 INTERACTIONS ----------
+    function selectMoodPreset(idx) {
+      appState.selectedMood = idx;
+      const preset = moodPresets[idx];
+
+      [0, 1, 2].forEach(i => {
+        const card = document.getElementById(`moodCard${i}`);
+        if (i === idx) {
+          card.className = 'mood-card text-left bg-white p-4 rounded-xl border-2 border-[#18181B] shadow-editorial transition-all';
+        } else {
+          card.className = 'mood-card text-left bg-white p-4 rounded-xl border border-[#E5E0D5] hover:border-stone-400 transition-all';
+        }
+      });
+
+      document.getElementById('storyPromptInput').value = preset.prompt;
+      document.getElementById('step1MatchedFilename').textContent = preset.filename;
+      document.getElementById('step1MatchedScore').textContent = preset.matchScore;
+      document.getElementById('step1MatchedLocation').textContent = preset.location;
+      document.getElementById('step1MatchedThumb').src = preset.thumb;
+      document.getElementById('headerTripBadge').textContent = `${appState.selectedDuration} · ${preset.tripSummary.split(' · ')[1]}`;
+
+      showToast(`'${preset.title}' 무드 프리셋이 적용되었습니다.`);
+    }
+
+    function selectDuration(btn, label) {
+      appState.selectedDuration = label;
+      document.querySelectorAll('.dur-btn').forEach(b => {
+        b.className = 'dur-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition';
+      });
+      btn.className = 'dur-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] text-white shadow-sm transition';
+      const cityPart = document.getElementById('headerTripBadge').textContent.split(' · ')[1] || '교토 로케이션';
+      document.getElementById('headerTripBadge').textContent = `${label} · ${cityPart}`;
+    }
+
+    function toggleFilterTag(btn) {
+      const isActive = btn.getAttribute('data-active') === 'true';
+      const rawText = btn.textContent.replace(' ✓', '').trim();
+      if (isActive) {
+        btn.setAttribute('data-active', 'false');
+        btn.textContent = rawText;
+        btn.className = 'tag-chip px-3 py-1 rounded-full text-xs font-medium bg-[#FAF8F5] text-stone-600 border border-[#E5E0D5] hover:border-stone-400 transition';
+      } else {
+        btn.setAttribute('data-active', 'true');
+        btn.textContent = `${rawText} ✓`;
+        btn.className = 'tag-chip px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-[#1D4ED8] border border-blue-200 transition';
+      }
+    }
+
+    function cycleParameter(btn, options) {
+      const span = btn.querySelector('span:last-child');
+      const currIdx = options.indexOf(span.textContent.trim());
+      const nextIdx = (currIdx + 1) % options.length;
+      span.textContent = options[nextIdx];
+    }
+
+    function resetStep1Form() {
+      selectMoodPreset(0);
+      const firstDur = document.querySelector('.dur-btn');
+      if (firstDur) selectDuration(firstDur, '3박 4일');
+      showToast('여행 조건이 초기 기본값으로 재설정되었습니다.');
+    }
+
+    // ---------- STEP 02 TIMELINE & MAP INTERACTIONS ----------
+    function selectItineraryDay(dayNum) {
+      [1, 2, 3, 4].forEach(d => {
+        const btn = document.getElementById(`dayBtn${d}`);
+        if (d === dayNum) {
+          btn.className = 'day-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-[#18181B] text-white shadow-xs transition';
+        } else {
+          btn.className = 'day-pill px-4 py-1.5 rounded-full text-xs font-medium bg-white text-stone-700 border border-[#E5E0D5] hover:border-stone-400 transition';
+        }
+      });
+
+      const data = itineraryDays[dayNum];
+      document.getElementById('daySummaryStats').textContent = data.stats;
+
+      // Update Spot 1
+      document.getElementById('spot1Img').src = data.spot1.img;
+      document.getElementById('spot1Aspect').textContent = data.spot1.aspect;
+      document.getElementById('spot1Match').textContent = data.spot1.match;
+      document.getElementById('spot1MovieEn').textContent = data.spot1.movieEn;
+      document.getElementById('spot1Time').textContent = data.spot1.time;
+      document.getElementById('spot1Badge1').textContent = data.spot1.badge1;
+      document.getElementById('spot1Badge2').textContent = data.spot1.badge2;
+      document.getElementById('spot1Title').textContent = data.spot1.title;
+      document.getElementById('spot1Note').innerHTML = `<strong class="font-semibold text-[#18181B]">Director's Note:</strong> ${data.spot1.note}`;
+      document.getElementById('spot1PriceBtn').textContent = data.spot1.priceText;
+
+      // Update Spot 2
+      document.getElementById('spot2Img').src = data.spot2.img;
+      document.getElementById('spot2Aspect').textContent = data.spot2.aspect;
+      document.getElementById('spot2Match').textContent = data.spot2.match;
+      document.getElementById('spot2MovieEn').textContent = data.spot2.movieEn;
+      document.getElementById('spot2Time').textContent = data.spot2.time;
+      document.getElementById('spot2Badge1').textContent = data.spot2.badge1;
+      document.getElementById('spot2Title').textContent = data.spot2.title;
+      document.getElementById('spot2Note').innerHTML = `<strong class="font-semibold text-[#18181B]">Director's Note:</strong> ${data.spot2.note}`;
+    }
+
+    function selectMapDay(dayNum) {
+      [1, 2, 3, 4].forEach(d => {
+        const btn = document.getElementById(`mapDay${d}`);
+        if (d === dayNum) {
+          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#18181B] text-white';
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E5E0D5] text-stone-600 hover:text-stone-900';
+        }
+      });
+      document.getElementById('mapSidebarTitle').textContent = `Day ${dayNum} 이동 동선 요약`;
+      showToast(`Day ${dayNum} 지도 경로로 전환되었습니다.`);
+    }
+
+    function zoomMap(delta) {
+      appState.mapZoomLevel = Math.min(1.45, Math.max(0.85, appState.mapZoomLevel + delta));
+      document.getElementById('kyotoRouteSvg').style.transform = `scale(${appState.mapZoomLevel})`;
+    }
+
+    function toggleMapLayer(layer, btn) {
+      const isOn = btn.getAttribute('data-on') === 'true';
+      btn.setAttribute('data-on', (!isOn).toString());
+      btn.style.opacity = isOn ? '0.45' : '1';
+
+      if (layer === 'photos') {
+        document.getElementById('mapCallout1').classList.toggle('hidden', isOn);
+        document.getElementById('mapCallout2').classList.toggle('hidden', isOn);
+      } else if (layer === 'transit') {
+        document.getElementById('transitLinesGroup').classList.toggle('hidden', isOn);
+      } else if (layer === 'pins') {
+        document.getElementById('mapPinGroup1').classList.toggle('hidden', isOn);
+        document.getElementById('mapPinGroup2').classList.toggle('hidden', isOn);
+        document.getElementById('mapPinGroup3').classList.toggle('hidden', isOn);
+      }
+    }
+
+    function focusMapPin(pinIdx) {
+      zoomMap(0.1);
+      showToast(`스팟 ${pinIdx}번 로케이션 상세 정보에 포커스되었습니다.`);
+    }
+
+    // ---------- STEP 02C: 360° VIRTUAL VIEWER INTERACTIONS ----------
+    function openSpotIn360(spotIdx) {
+      appState.active360SpotIdx = spotIdx;
+      navigateToStep(2, 'viewer');
+    }
+
+    function render360ViewerSpot(idx) {
+      appState.active360SpotIdx = idx;
+      const spot = viewer360Spots[idx];
+
+      document.getElementById('viewerBaseImg').src = spot.baseImg;
+      document.getElementById('viewerOverlayImg').src = spot.overlayImg;
+      document.getElementById('viewerSpotTitle').innerHTML = spot.title;
+      document.getElementById('viewerSpotMatch').textContent = spot.match;
+      document.getElementById('viewerSpotDesc').textContent = spot.desc;
+      document.getElementById('viewerSpotDuration').textContent = spot.duration;
+      document.getElementById('viewerSpotBestTime').textContent = spot.bestTime;
+      document.getElementById('viewerQuoteText').textContent = spot.quote;
+      document.getElementById('viewerQuoteSource').textContent = spot.quoteSource;
+
+      const sliderVal = document.getElementById('arOpacitySlider').value;
+      document.getElementById('arOverlayCaption').textContent = `${spot.overlayCaption} (투명도 ${sliderVal}%)`;
+
+      // Render Filmstrip Thumbnails
+      const strip = document.getElementById('viewerFilmstrip');
+      strip.innerHTML = viewer360Spots.map((s, i) => {
+        const active = i === idx;
+        return `
+          <button type="button" onclick="render360ViewerSpot(${i})" class="group relative h-20 rounded-xl overflow-hidden text-left transition-all ${active ? 'ring-2 ring-white scale-[1.02]' : 'opacity-70 hover:opacity-100 border border-white/15'}">
+            <img src="${s.thumb}" onerror="this.src='https://placehold.co/300x160/1e293b/ffffff?text=Spot+${i+1}'" alt="${s.shortTitle}" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <span class="absolute bottom-2 left-2.5 right-2 text-[11px] font-semibold text-white truncate">${s.shortTitle}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateArOverlay(val) {
+      document.getElementById('arOverlayLayer').style.opacity = (val / 100).toFixed(2);
+      const spot = viewer360Spots[appState.active360SpotIdx];
+      document.getElementById('arOverlayCaption').textContent = `${spot.overlayCaption} (투명도 ${val}%)`;
+    }
+
+    function pan360(dx, dy) {
+      appState.panX = Math.max(-45, Math.min(45, appState.panX + dx));
+      appState.panY = Math.max(-30, Math.min(30, appState.panY + dy));
+      apply360Transform();
+    }
+
+    function zoom360(delta) {
+      appState.zoom360Level = Math.min(1.4, Math.max(1.0, appState.zoom360Level + delta));
+      apply360Transform();
+    }
+
+    function reset360Camera() {
+      appState.zoom360Level = 1.05;
+      appState.panX = 0;
+      appState.panY = 0;
+      apply360Transform();
+    }
+
+    function apply360Transform() {
+      const img = document.getElementById('viewerBaseImg');
+      img.style.transform = `scale(${appState.zoom360Level}) translate(${appState.panX}px, ${appState.panY}px)`;
+    }
+
+    function toggleCompareSplit() {
+      const slider = document.getElementById('arOpacitySlider');
+      const nextVal = Number(slider.value) === 100 ? 65 : 100;
+      slider.value = nextVal;
+      updateArOverlay(nextVal);
+      showToast(nextVal === 100 ? '영화 스틸컷 100% 오버레이 비교 모드' : '현장 + 영화 씬 블렌딩 모드 (65%)');
+    }
+
+    // ---------- STEP 03 & MODALS INTERACTIONS ----------
+    function recalculateBookingSummary() {
+      let total = 0;
+      let confirmed = 0;
+      let pending = 0;
+      let unbooked = 0;
+
+      document.querySelectorAll('.booking-item-check').forEach(cb => {
+        if (cb.checked) {
+          total += Number(cb.getAttribute('data-price') || 0);
+          const status = cb.getAttribute('data-status');
+          if (status === 'confirmed') confirmed++;
+          else if (status === 'pending') pending++;
+          else unbooked++;
+        }
+      });
+
+      // Keep fifth implicit item (Local guide/limo) counted in badge balance if all checked
+      if (document.querySelectorAll('.booking-item-check:checked').length === 4 && !appState.teaBooked) {
+        pending = 2;
+      }
+
+      document.getElementById('step3TotalAmount').textContent = `₩${total.toLocaleString()}`;
+      document.getElementById('badgeConfirmedCount').textContent = `확정 ${confirmed}건`;
+      document.getElementById('badgePendingCount').textContent = `요청중 ${pending}건`;
+      document.getElementById('badgeUnbookedCount').textContent = `미예약 ${unbooked}건`;
+    }
+
+    function switchDispatchLanguage(lang) {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        if (btn.getAttribute('data-lang') === lang) {
+          btn.className = 'lang-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-[#18181B] text-white transition';
+        } else {
+          btn.className = 'lang-btn px-2.5 py-1 rounded-md text-xs font-medium text-stone-600 hover:text-stone-900 transition';
+        }
+      });
+      document.getElementById('step3MessageTextarea').value = dispatchTemplates[lang];
+    }
+
+    function selectDispatchChannel(btn) {
+      document.querySelectorAll('.ch-btn').forEach(b => {
+        b.className = 'ch-btn py-1.5 px-2 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition';
+      });
+      btn.className = 'ch-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-[#18181B] shadow-2xs transition';
+    }
+
+    function triggerBatchDispatch() {
+      const checkedCount = document.querySelectorAll('.booking-item-check:checked').length;
+      document.getElementById('dispatchStatusText').textContent = `선택된 ${checkedCount}개 업체로 예약 요청서 및 일정표 PDF가 일괄 발송되었습니다.`;
+      showToast('선택된 업체로 다국어 예약 요청서 및 일정표 PDF가 발송되었습니다.');
+    }
+
+    // Modal Open / Close Helpers
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // Close modal when clicking backdrop
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          backdrop.classList.add('hidden');
+          backdrop.classList.remove('flex');
+        }
+      });
+    });
+
+    // Modal A: Toggle Still Candidate
+    function toggleStillCandidate(idx, btn) {
+      const card = document.getElementById(`matchCand${idx}`);
+      const checkLabel = card.querySelector('.cand-check');
+      const isSelected = btn.getAttribute('data-selected') === 'true';
+
+      if (isSelected) {
+        btn.setAttribute('data-selected', 'false');
+        btn.textContent = '후보 추가';
+        btn.className = 'px-3.5 py-1.5 rounded-lg bg-white hover:bg-stone-50 text-[#18181B] border border-[#DFDBD2] text-xs font-semibold transition';
+        card.className = 'rounded-xl border border-[#E5E0D5] bg-white p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 transition';
+        checkLabel.classList.add('hidden');
+      } else {
+        btn.setAttribute('data-selected', 'true');
+        btn.textContent = '일정에 반영하기';
+        btn.className = 'px-3.5 py-1.5 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold transition';
+        card.className = 'rounded-xl border-2 border-[#1D4ED8] bg-blue-50/15 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 transition';
+        checkLabel.classList.remove('hidden');
+      }
+    }
+
+    // Modal B: Transit Selection
+    function selectTransitOption(idx) {
+      appState.selectedTransitIdx = idx;
+      document.querySelectorAll('.transit-opt').forEach((opt, i) => {
+        const dot = opt.querySelector('.check-dot');
+        if (i === idx) {
+          opt.className = 'transit-opt w-full text-left p-4 rounded-xl border-2 border-blue-200 bg-blue-50/60 flex items-center justify-between gap-3 transition';
+          dot.classList.remove('hidden');
+          dot.classList.add('flex');
+        } else {
+          opt.className = 'transit-opt w-full text-left p-4 rounded-xl border border-[#E5E0D5] hover:border-stone-300 bg-white flex items-center justify-between gap-3 transition';
+          dot.classList.add('hidden');
+          dot.classList.remove('flex');
+        }
+      });
+    }
+
+    function applyTransitSelection() {
+      const mode = transitModes[appState.selectedTransitIdx];
+      document.getElementById('transitSummaryLabel').textContent = mode.label;
+      document.getElementById('transitDropdownBtn').querySelector('span:first-child').textContent = mode.btnText;
+      document.getElementById('mapTransit1Label').textContent = mode.mapLabel;
+      document.getElementById('mapTransit1Cost').textContent = mode.mapCost;
+      document.getElementById('daySummaryStats').textContent = mode.totalStats;
+      closeModal('transitModal');
+      showToast('구간 이동수단과 Day 1 소요 시간이 재계산되었습니다.');
+    }
+
+    // Modal C: Confirm Tea Ceremony Booking
+    function selectPaymentTab(btn) {
+      document.querySelectorAll('.pay-tab').forEach(t => {
+        t.className = 'pay-tab py-2 font-medium bg-white text-stone-700 hover:bg-stone-50 border-l border-[#DFDBD2] transition';
+      });
+      btn.className = 'pay-tab py-2 font-semibold bg-[#1D4ED8] text-white transition';
+    }
+
+    function confirmTeaBooking() {
+      appState.teaBooked = true;
+      const teaCb = document.getElementById('teaCheckbox');
+      teaCb.setAttribute('data-status', 'confirmed');
+      teaCb.checked = true;
+
+      const statusPill = document.getElementById('teaStatusPill');
+      statusPill.textContent = '예약확정';
+      statusPill.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-600 text-white';
+
+      const actionBtn = document.getElementById('teaActionBtn');
+      actionBtn.textContent = '예약 바우처 확인';
+      actionBtn.className = 'mt-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+
+      recalculateBookingSummary();
+      closeModal('teaBookingModal');
+      showToast('아라시야마 오코치 산장 프라이빗 다도 체험 예약 및 결제가 확정되었습니다!');
+    }
+
+    // Modal D: Alternative Accommodation Swap
+    function sortAlternatives(btn) {
+      document.querySelectorAll('.alt-sort').forEach(b => {
+        b.className = 'alt-sort px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FAF8F5] text-stone-700 border border-[#E5E0D5]';
+      });
+      btn.className = 'alt-sort px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#18181B] text-white';
+    }
+
+    function swapHotelOption(newTitle, newPrice, newDesc) {
+      appState.hotelName = newTitle;
+      appState.hotelPrice = newPrice;
+
+      document.getElementById('step3HotelTitle').textContent = newTitle;
+      document.getElementById('step3HotelPrice').textContent = `₩${newPrice.toLocaleString()}`;
+      document.getElementById('step3HotelDesc').textContent = newDesc;
+      document.getElementById('hotelCheckbox').setAttribute('data-price', newPrice.toString());
+
+      document.getElementById('currentHotelBannerTitle').textContent = `현재 선택 항목: ${newTitle.replace(' (3박)', '')} · ₩${newPrice.toLocaleString()}`;
+      document.getElementById('currentHotelBannerSub').textContent = newDesc;
+
+      const shortName = newTitle.replace(' (3박)', '');
+      document.getElementById('mapRyokanName').textContent = `16:00 · ${shortName}`;
+      document.getElementById('mapCalloutRyokan').textContent = `3. ${shortName}`;
+
+      recalculateBookingSummary();
+      closeModal('altCompareModal');
+      showToast(`숙소가 '${shortName}'(으)로 교체되고 총 금액이 재계산되었습니다.`);
+    }
+
+    // Modal E: Vendor Editor Modal
+    function switchEditorModalLanguage(lang, btn) {
+      document.querySelectorAll('.m-lang').forEach(b => {
+        b.className = 'm-lang px-2.5 py-0.5 rounded-full text-xs font-medium text-stone-600';
+      });
+      btn.className = 'm-lang px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#18181B] text-white';
+
+      const subjects = {
+        ko: 'CineTrip Studio - 영화 로케이션 투어 예약 및 방문 요청 건 (10월 12일, 2명)',
+        ja: 'CineTrip Studio - 映画ロケ地ツアー予約およびご訪問依頼の件（10月12日・2名様）',
+        en: 'CineTrip Studio - Film Location Tour Reservation Request (Oct 12, 2 Guests)'
+      };
+      document.getElementById('editorSubjectInput').value = subjects[lang];
+      document.getElementById('editorBodyTextarea').value = dispatchTemplates[lang];
+    }
+
+    function toggleRecipientChip(btn) {
+      const active = btn.textContent.startsWith('✓');
+      if (active) {
+        btn.textContent = btn.textContent.replace('✓ ', '');
+        btn.className = 'px-3 py-1 rounded-lg bg-stone-100 text-stone-500 border border-stone-200 font-medium';
+      } else {
+        btn.textContent = `✓ ${btn.textContent}`;
+        btn.className = 'px-3 py-1 rounded-lg bg-blue-50 text-[#1D4ED8] border border-blue-200 font-semibold';
+      }
+    }
+
+    function insertTemplateToken(token) {
+      const area = document.getElementById('editorBodyTextarea');
+      const start = area.selectionStart;
+      const end = area.selectionEnd;
+      const text = area.value;
+      area.value = text.substring(0, start) + token + text.substring(end);
+      area.focus();
+    }
+
+    function resetEditorModalTemplate() {
+      document.getElementById('editorSubjectInput').value = 'CineTrip Studio - 영화 로케이션 투어 예약 및 방문 요청 건 (10월 12일, 2명)';
+      document.getElementById('editorBodyTextarea').value = `안녕하세요, CineTrip Studio 예약 및 컨시어지 팀입니다.
+귀사의 영화 로케이션 촬영지 연계 프로그램을 아래 일정으로 예약 요청드립니다.
+
+[요청 내역]
+- 예약자: 홍길동 외 1명 (성인 총 2명)
+- 일시: 2026년 10월 12일(월) 11:00 (체험 시간: 약 90분)
+- 요청 내용: 프라이빗 다도 체험 및 영화 <게이샤의 추억> 촬영 정원 도슨트 투어
+- 특이 사항: 영화 촬영 스팟 관람 및 사진 촬영 동선 포함 희망
+
+첨부된 영화 로케이션 여행 일정표(CineTrip_Kyoto_Itinerary.pdf)를 참고하시어, 예약 확정 가능 여부 회신 부탁드립니다. 감사합니다.`;
+      showToast('요청서 본문이 초기 템플릿으로 복원되었습니다.');
+    }
+
+    function saveAndDispatchEditorModal() {
+      document.getElementById('step3MessageTextarea').value = document.getElementById('editorBodyTextarea').value;
+      closeModal('vendorEditorModal');
+      if (appState.currentStep !== 3) {
+        navigateToStep(3);
+      }
+      triggerBatchDispatch();
+    }
+
+    // ---------- QUICK JUMP DRAWER & TOAST ----------
+    function toggleQuickJump() {
+      const drawer = document.getElementById('quickJumpDrawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3200);
+    }
+
+    // Initialize default 360° filmstrip on load
+    window.addEventListener('DOMContentLoaded', () => {
+      render360ViewerSpot(0);
+    });
+  </script>
+</body>
+</html>
